@@ -8,17 +8,17 @@ public class Trabajador {
     private String dni;
     private LocalDate fechaNacimiento;
     private String direccion;
-    private LocalDate fechaDeAlta;
-    
+    private LocalDate fechaAlta;
+
     public Trabajador(Long id, String nombre, String apellidos, String dni, LocalDate fechaNacimiento, String direccion,
-            LocalDate fechaDeAlta) {
+            LocalDate fechaAlta) {
         this.id = id;
         this.nombre = nombre;
         this.apellidos = apellidos;
         this.dni = dni;
         this.fechaNacimiento = fechaNacimiento;
         this.direccion = direccion;
-        this.fechaDeAlta = fechaDeAlta;
+        this.fechaAlta = fechaAlta;
     }
 
     public Long getId() {
@@ -69,13 +69,11 @@ public class Trabajador {
         this.direccion = direccion;
     }
 
-    public LocalDate getFechaDeAlta() {
-        return fechaDeAlta;
+    public LocalDate getFechaAlta() {
+        return fechaAlta;
     }
 
-    public void setFechaDeAlta(LocalDate fechaDeAlta) {
-        this.fechaDeAlta = fechaDeAlta;
+    public void setFechaAlta(LocalDate fechaAlta) {
+        this.fechaAlta = fechaAlta;
     }
-
-    
 }

@@ -55,5 +55,5 @@ public class Recinto {
         this.capacidadActual = capacidadActual;
     }
 
-    
+
 }

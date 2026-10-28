@@ -11,9 +11,10 @@ public class Animal {
     private EstadoSalud estadoSalud;
     private LocalDate fechaFallecimiento;
     private Recinto recinto;
+    private Veterinario veterinario;
     
     public Animal(Long id, String codigoRegistro, String especie, String raza, String nombre, int edad,
-            EstadoSalud estadoSalud, LocalDate fechaFallecimiento, Recinto recinto) {
+            EstadoSalud estadoSalud, LocalDate fechaFallecimiento, Recinto recinto, Veterinario veterinario) {
         this.id = id;
         this.codigoRegistro = codigoRegistro;
         this.especie = especie;
@@ -23,6 +24,7 @@ public class Animal {
         this.estadoSalud = estadoSalud;
         this.fechaFallecimiento = fechaFallecimiento;
         this.recinto = recinto;
+        this.veterinario = veterinario;
     }
 
     public Long getId() {
@@ -97,5 +99,12 @@ public class Animal {
         this.recinto = recinto;
     }
 
-    
+    public Veterinario getVeterinario() {
+        return veterinario;
+    }
+
+    public void setVeterinario(Veterinario veterinario) {
+        this.veterinario = veterinario;
+    }
+
 }

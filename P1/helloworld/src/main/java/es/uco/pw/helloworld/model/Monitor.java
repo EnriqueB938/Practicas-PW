@@ -3,19 +3,19 @@ import java.time.LocalDate;
 import java.util.List;
 
 public class Monitor extends Trabajador {
-    private List<String> diasDisponibles;
+    private List<String> diasDisponibilidad;
 
     public Monitor(Long id, String nombre, String apellidos, String dni, LocalDate fechaNacimiento, String direccion,
-            LocalDate fechaDeAlta, List<String> diasDisponibles) {
-        super(id, nombre, apellidos, dni, fechaNacimiento, direccion, fechaDeAlta);
-        this.diasDisponibles = diasDisponibles;
+            LocalDate fechaAlta, List<String> diasDisponibilidad) {
+        super(id, nombre, apellidos, dni, fechaNacimiento, direccion, fechaAlta);
+        this.diasDisponibilidad = diasDisponibilidad;
     }
 
-    public List<String> getDiasDisponibles() {
-        return diasDisponibles;
+    public List<String> getDiasDisponibilidad() {
+        return diasDisponibilidad;
     }
 
-    public void setDiasDisponibles(List<String> diasDisponibles) {
-        this.diasDisponibles = diasDisponibles;
+    public void setDiasDisponibilidad(List<String> diasDisponibilidad) {
+        this.diasDisponibilidad = diasDisponibilidad;
     }
 }

@@ -77,5 +77,5 @@ public class Adoptante {
         this.telefono = telefono;
     }
 
-    
+
 }

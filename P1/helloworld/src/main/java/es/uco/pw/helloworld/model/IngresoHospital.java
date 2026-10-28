@@ -4,18 +4,15 @@ import java.time.LocalDate;
 public class IngresoHospital {
     private Long id;
     private Animal animal;
-    private Veterinario veterinario;
     private LocalDate fechaLlegada;
-    private LocalDate fechaSalidad;
+    private LocalDate fechaSalida;
     private String medicacion;
     
-    public IngresoHospital(Long id, Animal animal, Veterinario veterinario, LocalDate fechaLlegada,
-            LocalDate fechaSalidad, String medicacion) {
+    public IngresoHospital(Long id, Animal animal, LocalDate fechaLlegada, LocalDate fechaSalida, String medicacion) {
         this.id = id;
         this.animal = animal;
-        this.veterinario = veterinario;
         this.fechaLlegada = fechaLlegada;
-        this.fechaSalidad = fechaSalidad;
+        this.fechaSalida = fechaSalida;
         this.medicacion = medicacion;
     }
 
@@ -35,14 +32,6 @@ public class IngresoHospital {
         this.animal = animal;
     }
 
-    public Veterinario getVeterinario() {
-        return veterinario;
-    }
-
-    public void setVeterinario(Veterinario veterinario) {
-        this.veterinario = veterinario;
-    }
-
     public LocalDate getFechaLlegada() {
         return fechaLlegada;
     }
@@ -51,12 +40,12 @@ public class IngresoHospital {
         this.fechaLlegada = fechaLlegada;
     }
 
-    public LocalDate getFechaSalidad() {
-        return fechaSalidad;
+    public LocalDate getFechaSalida() {
+        return fechaSalida;
     }
 
-    public void setFechaSalidad(LocalDate fechaSalidad) {
-        this.fechaSalidad = fechaSalidad;
+    public void setFechaSalida(LocalDate fechaSalida) {
+        this.fechaSalida = fechaSalida;
     }
 
     public String getMedicacion() {
@@ -67,5 +56,5 @@ public class IngresoHospital {
         this.medicacion = medicacion;
     }
 
-    
+
 }

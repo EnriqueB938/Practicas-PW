@@ -2,10 +2,25 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Práctica Spring Boot</title>
+    <title>Refugio de Animales</title>
+    <style>
+        body 
+        {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding-top: 50px;
+        }
+        .imagen-centrada 
+        {
+            max-width: 450px;
+            height: auto;
+            display: block;
+            margin: 0 auto 30px auto;
+        }
+    </style>
 </head>
 <body>
-    <h1>Bienvenido a la aplicación</h1>
-    <p th:text="${mensaje}">Texto para comprobación de la aplicación</p>
+    <img th:src="@{/images/UCO.jpg}" alt="Logo UCO" class="imagen-centrada" />
+    <h2>Bienvenido al refugio de animales</h2>
 </body>
 </html>

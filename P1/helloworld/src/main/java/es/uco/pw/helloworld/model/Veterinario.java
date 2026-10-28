@@ -1,13 +1,12 @@
 package es.uco.pw.helloworld.model;
-
 import java.time.LocalDate;
 
 public class Veterinario extends Trabajador {
     private String numeroColegiado;
 
     public Veterinario(Long id, String nombre, String apellidos, String dni, LocalDate fechaNacimiento,
-            String direccion, LocalDate fechaDeAlta, String numeroColegiado) {
-        super(id, nombre, apellidos, dni, fechaNacimiento, direccion, fechaDeAlta);
+            String direccion, LocalDate fechaAlta, String numeroColegiado) {
+        super(id, nombre, apellidos, dni, fechaNacimiento, direccion, fechaAlta);
         this.numeroColegiado = numeroColegiado;
     }
 
@@ -18,8 +17,4 @@ public class Veterinario extends Trabajador {
     public void setNumeroColegiado(String numeroColegiado) {
         this.numeroColegiado = numeroColegiado;
     }
-
-    
-
-    
 }

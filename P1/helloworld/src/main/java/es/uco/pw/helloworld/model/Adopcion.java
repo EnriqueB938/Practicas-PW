@@ -8,7 +8,7 @@ public class Adopcion {
     private Administrativo administrativo;
     private LocalDate fechaAdopcion;
     private boolean activa;
-
+    
     public Adopcion(Long id, Animal animal, Adoptante adoptante, Administrativo administrativo, LocalDate fechaAdopcion,
             boolean activa) {
         this.id = id;
@@ -66,5 +66,6 @@ public class Adopcion {
     public void setActiva(boolean activa) {
         this.activa = activa;
     }
+
 
 }
