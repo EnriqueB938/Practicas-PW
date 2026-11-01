@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Listado de trabajadores</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Refugio de animales</h1>
+        <p>Listado del personal</p>
+    </header>
+
+    <nav>
+        <a th:href="@{/}">Inicio</a>
+        <a th:href="@{/trabajadores}">Trabajadores</a>
+        <a th:href="@{/animales}">Animales</a>
+        <a th:href="@{/adopciones}">Adopciones</a>
+        <a th:href="@{/visitas}">Visitas</a>
+    </nav>
+
+    <main>
+
+        <h2>Trabajadores del centro</h2>
+
+        <form th:action="@{/trabajadores/listado}" method="get">
+
+            <label for="categoria">Filtrar por categoría:</label>
+
+            <select id="categoria" name="categoria">
+                <option value="">Todas las categorías</option>
+                <option value="ADMINISTRATIVO">Administrativos</option>
+                <option value="MONITOR">Monitores</option>
+                <option value="VETERINARIO">Veterinarios</option>
+            </select>
+
+            <button type="submit">Filtrar</button>
+
+        </form>
+
+        <h3>Resultados</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>DNI</th>
+                    <th>Nombre</th>
+                    <th>Apellidos</th>
+                    <th>Categoría</th>
+                    <th>Fecha de alta</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="trabajador : ${trabajadores}">
+
+                    <td th:text="${trabajador.dni}"></td>
+                    <td th:text="${trabajador.nombre}"></td>
+                    <td th:text="${trabajador.apellidos}"></td>
+                    <td th:text="${trabajador.categoria}"></td>
+                    <td th:text="${trabajador.fechaAlta}"></td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(trabajadores)}">
+                    <td colspan="5">No hay trabajadores para mostrar.</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </main>
+
+</body>
+</html>
