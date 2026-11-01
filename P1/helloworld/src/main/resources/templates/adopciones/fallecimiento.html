@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Notificar fallecimiento</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Refugio de animales</h1>
+        <p>Finalización de adopciones</p>
+    </header>
+
+    <nav>
+        <a th:href="@{/}">Inicio</a>
+        <a th:href="@{/trabajadores}">Trabajadores</a>
+        <a th:href="@{/animales}">Animales</a>
+        <a th:href="@{/adopciones}">Adopciones</a>
+        <a th:href="@{/visitas}">Visitas</a>
+    </nav>
+
+    <main>
+
+        <h2>Notificar fallecimiento de un animal</h2>
+
+        <form th:action="@{/adopciones/fallecimiento}"
+              th:object="${fallecimiento}"
+              method="post">
+
+            <label for="codigoAnimal">Código del animal:</label>
+
+            <input type="text" id="codigoAnimal"
+                   th:field="*{codigoAnimal}"
+                   minlength="15" maxlength="15" required>
+
+            <label for="fechaFallecimiento">Fecha de fallecimiento:</label>
+
+            <input type="date" id="fechaFallecimiento"
+                   th:field="*{fechaFallecimiento}" required>
+
+            <button type="submit">Registrar fallecimiento</button>
+
+        </form>
+
+        <p>
+            Este proceso finalizará la adopción activa asociada
+            al animal.
+        </p>
+
+        <p>
+            <a th:href="@{/adopciones}">Volver a adopciones</a>
+        </p>
+
+    </main>
+
+</body>
+</html>
