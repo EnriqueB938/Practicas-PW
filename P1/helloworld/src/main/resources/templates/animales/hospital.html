@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Animales hospitalizados</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Refugio de animales</h1>
+        <p>Control hospitalario</p>
+    </header>
+
+    <nav>
+        <a th:href="@{/}">Inicio</a>
+        <a th:href="@{/trabajadores}">Trabajadores</a>
+        <a th:href="@{/animales}">Animales</a>
+        <a th:href="@{/adopciones}">Adopciones</a>
+        <a th:href="@{/visitas}">Visitas</a>
+    </nav>
+
+    <main>
+
+        <h2>Animales actualmente hospitalizados</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Especie</th>
+                    <th>Fecha de ingreso</th>
+                    <th>Días ingresado</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="ingreso : ${ingresos}">
+
+                    <td th:text="${ingreso.codigoAnimal}"></td>
+                    <td th:text="${ingreso.nombreAnimal}"></td>
+                    <td th:text="${ingreso.especieAnimal}"></td>
+                    <td th:text="${ingreso.fechaIngreso}"></td>
+                    <td th:text="${ingreso.diasIngresado}"></td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(ingresos)}">
+                    <td colspan="5">No hay animales hospitalizados.</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <p>
+            <a th:href="@{/animales}">Volver a animales</a>
+        </p>
+
+    </main>
+
+</body>
+</html>

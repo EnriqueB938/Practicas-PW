@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Registrar animal</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Refugio de animales</h1>
+        <p>Registro de animales</p>
+    </header>
+
+    <nav>
+        <a th:href="@{/}">Inicio</a>
+        <a th:href="@{/trabajadores}">Trabajadores</a>
+        <a th:href="@{/animales}">Animales</a>
+        <a th:href="@{/adopciones}">Adopciones</a>
+        <a th:href="@{/visitas}">Visitas</a>
+    </nav>
+
+    <main>
+
+        <h2>Registrar llegada de un animal</h2>
+
+        <form th:action="@{/animales/alta}"
+              th:object="${animal}"
+              method="post">
+
+            <label for="codigoRegistro">Código de registro:</label>
+            <input type="text" id="codigoRegistro"
+                   th:field="*{codigoRegistro}"
+                   minlength="15" maxlength="15" required>
+
+            <label for="especie">Especie:</label>
+            <input type="text" id="especie"
+                   th:field="*{especie}" required>
+
+            <label for="raza">Raza:</label>
+            <input type="text" id="raza"
+                   th:field="*{raza}">
+
+            <label for="nombre">Nombre:</label>
+            <input type="text" id="nombre"
+                   th:field="*{nombre}" required>
+
+            <label for="edad">Edad:</label>
+            <input type="number" id="edad"
+                   th:field="*{edad}" min="0" required>
+
+            <label for="estadoSalud">Estado de salud:</label>
+
+            <select id="estadoSalud" th:field="*{estadoSalud}" required>
+                <option value="">Selecciona el estado</option>
+                <option value="SANO">Sano</option>
+                <option value="REQUIERE_ATENCION">
+                    Requiere atención veterinaria
+                </option>
+            </select>
+
+            <label for="recintoId">Ubicación:</label>
+
+            <select id="recintoId" name="recintoId" required>
+                <option value="">Selecciona ubicación</option>
+
+                <option th:each="recinto : ${recintos}"
+                        th:value="${recinto.id}"
+                        th:text="${recinto.nombre}">
+                </option>
+
+                <option value="HOSPITAL">Hospital</option>
+            </select>
+
+            <button type="submit">Registrar animal</button>
+
+        </form>
+
+        <p>
+            Los animales que requieren atención veterinaria
+            deben quedar asignados al hospital.
+        </p>
+
+        <p>
+            <a th:href="@{/animales}">Volver a animales</a>
+        </p>
+
+    </main>
+
+</body>
+</html>
