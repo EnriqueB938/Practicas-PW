@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Asignar monitores</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Refugio de animales</h1>
+        <p>Organización de visitas escolares</p>
+    </header>
+
+    <nav>
+        <a th:href="@{/}">Inicio</a>
+        <a th:href="@{/trabajadores}">Trabajadores</a>
+        <a th:href="@{/animales}">Animales</a>
+        <a th:href="@{/adopciones}">Adopciones</a>
+        <a th:href="@{/visitas}">Visitas</a>
+    </nav>
+
+    <main>
+
+        <h2>Solicitudes pendientes de asignación</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Centro educativo</th>
+                    <th>Estudiantes</th>
+                    <th>Nivel</th>
+                    <th>Días preferidos</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="solicitud : ${solicitudes}">
+
+                    <td th:text="${solicitud.nombreCentro}"></td>
+                    <td th:text="${solicitud.numeroEstudiantes}"></td>
+                    <td th:text="${solicitud.nivelEducativo}"></td>
+                    <td th:text="${solicitud.diasPreferidos}"></td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(solicitudes)}">
+                    <td colspan="4">No hay solicitudes pendientes.</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <h2>Asignar monitor a una solicitud</h2>
+
+        <form th:action="@{/visitas/asignar}"
+              th:object="${asignacion}"
+              method="post">
+
+            <label for="solicitudId">Solicitud:</label>
+
+            <select id="solicitudId"
+                    th:field="*{solicitudId}" required>
+
+                <option value="">Selecciona una solicitud</option>
+
+                <option th:each="solicitud : ${solicitudes}"
+                        th:value="${solicitud.id}"
+                        th:text="${solicitud.nombreCentro}">
+                </option>
+
+            </select>
+
+            <label for="dia">Día de la visita:</label>
+
+            <select id="dia" th:field="*{dia}" required>
+                <option value="">Selecciona un día preferido</option>
+                <option value="LUNES">Lunes</option>
+                <option value="MARTES">Martes</option>
+                <option value="MIERCOLES">Miércoles</option>
+                <option value="JUEVES">Jueves</option>
+                <option value="VIERNES">Viernes</option>
+            </select>
+
+            <label for="monitorId">Monitor:</label>
+
+            <select id="monitorId"
+                    th:field="*{monitorId}" required>
+
+                <option value="">Selecciona un monitor</option>
+
+                <option th:each="monitor : ${monitoresDisponibles}"
+                        th:value="${monitor.id}"
+                        th:text="${monitor.nombre + ' ' + monitor.apellidos}">
+                </option>
+
+            </select>
+
+            <button type="submit">Asignar visita</button>
+
+        </form>
+
+        <p>
+            Solo pueden asignarse monitores disponibles que no tengan
+            otra visita programada ese mismo día.
+        </p>
+
+        <p>
+            <a th:href="@{/visitas}">Volver a visitas</a>
+        </p>
+
+    </main>
+
+</body>
+</html>

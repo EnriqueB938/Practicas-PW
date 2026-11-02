@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Registrar adopción</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Refugio de animales</h1>
+        <p>Gestión de adopciones</p>
+    </header>
+
+    <nav>
+        <a th:href="@{/}">Inicio</a>
+        <a th:href="@{/trabajadores}">Trabajadores</a>
+        <a th:href="@{/animales}">Animales</a>
+        <a th:href="@{/adopciones}">Adopciones</a>
+        <a th:href="@{/visitas}">Visitas</a>
+    </nav>
+
+    <main>
+
+        <h2>Registrar una adopción</h2>
+
+        <p>
+            Introduce los datos de la persona que adopta
+            y el código del animal.
+        </p>
+
+        <form th:action="@{/adopciones/alta}"
+              th:object="${adopcion}"
+              method="post">
+
+            <h3>Datos del adoptante</h3>
+
+            <label for="dniAdoptante">DNI:</label>
+            <input type="text" id="dniAdoptante"
+                   th:field="*{dniAdoptante}" required>
+
+            <label for="nombre">Nombre:</label>
+            <input type="text" id="nombre"
+                   th:field="*{nombre}">
+
+            <label for="apellidos">Apellidos:</label>
+            <input type="text" id="apellidos"
+                   th:field="*{apellidos}">
+
+            <label for="direccion">Dirección:</label>
+            <input type="text" id="direccion"
+                   th:field="*{direccion}">
+
+            <label for="fechaNacimiento">Fecha de nacimiento:</label>
+            <input type="date" id="fechaNacimiento"
+                   th:field="*{fechaNacimiento}">
+
+            <label for="telefono">Teléfono:</label>
+            <input type="tel" id="telefono"
+                   th:field="*{telefono}">
+
+            <h3>Datos de la adopción</h3>
+
+            <label for="codigoAnimal">Código de registro del animal:</label>
+            <input type="text" id="codigoAnimal"
+                   th:field="*{codigoAnimal}"
+                   minlength="15" maxlength="15" required>
+
+            <button type="submit">Registrar adopción</button>
+
+        </form>
+
+        <p>
+            Si la persona ya está registrada, se reutilizará su ficha.
+            Solo pueden adoptarse animales en estado sano.
+        </p>
+
+        <p>
+            <a th:href="@{/adopciones}">Volver a adopciones</a>
+        </p>
+
+    </main>
+
+</body>
+</html>

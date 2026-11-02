@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Monitores por día</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Refugio de animales</h1>
+        <p>Consulta de monitores</p>
+    </header>
+
+    <nav>
+        <a th:href="@{/}">Inicio</a>
+        <a th:href="@{/trabajadores}">Trabajadores</a>
+        <a th:href="@{/animales}">Animales</a>
+        <a th:href="@{/adopciones}">Adopciones</a>
+        <a th:href="@{/visitas}">Visitas</a>
+    </nav>
+
+    <main>
+
+        <h2>Consultar monitores disponibles</h2>
+
+        <form th:action="@{/trabajadores/monitores-dia}" method="get">
+
+            <label for="dia">Selecciona un día:</label>
+
+            <select id="dia" name="dia" required>
+                <option value="">Selecciona un día</option>
+                <option value="LUNES">Lunes</option>
+                <option value="MARTES">Martes</option>
+                <option value="MIERCOLES">Miércoles</option>
+                <option value="JUEVES">Jueves</option>
+                <option value="VIERNES">Viernes</option>
+            </select>
+
+            <button type="submit">Buscar monitores</button>
+
+        </form>
+
+        <h3>Monitores disponibles</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>DNI</th>
+                    <th>Nombre</th>
+                    <th>Apellidos</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="monitor : ${monitores}">
+                    <td th:text="${monitor.dni}"></td>
+                    <td th:text="${monitor.nombre}"></td>
+                    <td th:text="${monitor.apellidos}"></td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(monitores)}">
+                    <td colspan="3">No hay monitores disponibles ese día.</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <p>
+            <a th:href="@{/trabajadores}">Volver a trabajadores</a>
+        </p>
+
+    </main>
+
+</body>
+</html>

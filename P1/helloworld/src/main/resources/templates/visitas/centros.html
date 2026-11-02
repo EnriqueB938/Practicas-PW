@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Centros educativos</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Refugio de animales</h1>
+        <p>Gestión de visitas escolares</p>
+    </header>
+
+    <nav>
+        <a th:href="@{/}">Inicio</a>
+        <a th:href="@{/trabajadores}">Trabajadores</a>
+        <a th:href="@{/animales}">Animales</a>
+        <a th:href="@{/adopciones}">Adopciones</a>
+        <a th:href="@{/visitas}">Visitas</a>
+    </nav>
+
+    <main>
+
+        <h2>Registrar centro educativo</h2>
+
+        <form th:action="@{/visitas/centros/alta}"
+              th:object="${centro}"
+              method="post">
+
+            <label for="codigoCentro">Código de centro:</label>
+
+            <input type="text" id="codigoCentro"
+                   th:field="*{codigoCentro}"
+                   minlength="8" maxlength="8"
+                   pattern="[A-Za-z0-9]{8}" required>
+
+            <label for="nombre">Nombre del centro:</label>
+            <input type="text" id="nombre"
+                   th:field="*{nombre}" required>
+
+            <label for="direccion">Dirección:</label>
+            <input type="text" id="direccion"
+                   th:field="*{direccion}" required>
+
+            <h3>Profesor de contacto</h3>
+
+            <label for="nombreProfesor">Nombre:</label>
+            <input type="text" id="nombreProfesor"
+                   th:field="*{nombreProfesor}" required>
+
+            <label for="apellidosProfesor">Apellidos:</label>
+            <input type="text" id="apellidosProfesor"
+                   th:field="*{apellidosProfesor}" required>
+
+            <label for="emailProfesor">Correo electrónico:</label>
+            <input type="email" id="emailProfesor"
+                   th:field="*{emailProfesor}" required>
+
+            <button type="submit">Registrar centro</button>
+
+        </form>
+
+        <p>
+            <a th:href="@{/visitas}">Volver a visitas</a>
+        </p>
+
+    </main>
+
+</body>
+</html>

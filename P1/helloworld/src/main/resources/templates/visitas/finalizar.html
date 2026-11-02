@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Finalizar visitas</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Refugio de animales</h1>
+        <p>Finalización de visitas escolares</p>
+    </header>
+
+    <nav>
+        <a th:href="@{/}">Inicio</a>
+        <a th:href="@{/trabajadores}">Trabajadores</a>
+        <a th:href="@{/animales}">Animales</a>
+        <a th:href="@{/adopciones}">Adopciones</a>
+        <a th:href="@{/visitas}">Visitas</a>
+    </nav>
+
+    <main>
+
+        <h2>Visitas asignadas</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Centro educativo</th>
+                    <th>Día</th>
+                    <th>Monitor</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="solicitud : ${solicitudesAsignadas}">
+
+                    <td th:text="${solicitud.nombreCentro}"></td>
+                    <td th:text="${solicitud.diaAsignado}"></td>
+                    <td th:text="${solicitud.nombreMonitor}"></td>
+                    <td th:text="${solicitud.estado}"></td>
+
+                    <td>
+
+                        <form th:action="@{/visitas/finalizar}" method="post">
+
+                            <input type="hidden"
+                                   name="solicitudId"
+                                   th:value="${solicitud.id}">
+
+                            <button type="submit">
+                                Marcar como finalizada
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(solicitudesAsignadas)}">
+                    <td colspan="5">No hay visitas asignadas.</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <p>
+            <a th:href="@{/visitas}">Volver a visitas</a>
+        </p>
+
+    </main>
+
+</body>
+</html>

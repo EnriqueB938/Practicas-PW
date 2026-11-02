@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de adopciones</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Gestión de adopciones</h1>
+    </header>
+
+    <nav>
+        <a th:href="@{/}">Inicio</a>
+        <a th:href="@{/trabajadores}">Trabajadores</a>
+        <a th:href="@{/animales}">Animales</a>
+        <a th:href="@{/adopciones}">Adopciones</a>
+        <a th:href="@{/visitas}">Visitas escolares</a>
+    </nav>
+
+    <main>
+
+        <h2>¿Qué quieres hacer?</h2>
+
+        <ul>
+            <li>
+                <a th:href="@{/adopciones/alta}">
+                    Registrar adopción
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/adopciones/fallecimiento}">
+                    Notificar fallecimiento
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/adopciones/listado}">
+                    Consultar adopciones
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/adopciones/persona}">
+                    Consultar adopciones por persona
+                </a>
+            </li>
+        </ul>
+
+        <a th:href="@{/}">Volver al inicio</a>
+
+    </main>
+
+</body>
+</html>

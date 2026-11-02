@@ -1,4 +1,4 @@
-package es.uco.pw.helloworld.model;
+package es.uco.pw.helloworld.model.domain;
 
 public class CentroEducativo {
     private Long id;
@@ -8,6 +8,11 @@ public class CentroEducativo {
     private String nombreProfesor;
     private String apellidosProfesor;
     private String emailProfesor;
+
+    public CentroEducativo(){
+        
+    }
+
     public CentroEducativo(Long id, String codigoCentro, String nombre, String direccion, String nombreProfesor,
             String apellidosProfesor, String emailProfesor) {
         this.id = id;

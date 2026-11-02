@@ -1,5 +1,8 @@
-package es.uco.pw.helloworld.model;
+package es.uco.pw.helloworld.model.domain;
 import java.util.List;
+
+import es.uco.pw.helloworld.model.Monitor;
+import es.uco.pw.helloworld.model.NivelEducativo;
 
 public class SolicitudVisita {
     private Long id;
@@ -9,6 +12,11 @@ public class SolicitudVisita {
     private List<String> diasPreferibles;
     private Monitor monitorAsignado;
     private boolean finalizada;
+
+    public SolicitudVisita(){
+
+    }
+
     public SolicitudVisita(Long id, CentroEducativo centroEducativo, int numeroEstudiantes,
             NivelEducativo nivelEducativo, List<String> diasPreferibles, Monitor monitorAsignado, boolean finalizada) {
         this.id = id;

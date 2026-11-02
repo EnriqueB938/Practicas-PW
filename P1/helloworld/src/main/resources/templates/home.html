@@ -23,4 +23,16 @@
     <img th:src="@{/images/UCO.jpg}" alt="Logo UCO" class="imagen-centrada" />
     <h2>Bienvenido al refugio de animales</h2>
 </body>
+    <div style="margin-top: 40px; display: flex; justify-content: center; gap: 20px;">
+
+        <a th:href="@{/visitas/asignar}" 
+           style="padding: 15px 25px; background-color: #003366; color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">
+           Gestionar Visitas
+        </a>
+
+        <a th:href="@{/animales/alta}" 
+           style="padding: 15px 25px; background-color: #003366; color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">
+           Registrar Animal
+        </a>
+    </div>
 </html>

@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Historial clínico</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Refugio de animales</h1>
+        <p>Gestión veterinaria</p>
+    </header>
+
+    <nav>
+        <a th:href="@{/}">Inicio</a>
+        <a th:href="@{/trabajadores}">Trabajadores</a>
+        <a th:href="@{/animales}">Animales</a>
+        <a th:href="@{/adopciones}">Adopciones</a>
+        <a th:href="@{/visitas}">Visitas</a>
+    </nav>
+
+    <main>
+
+        <h2>Registrar ingreso hospitalario</h2>
+
+        <form th:action="@{/animales/ingreso}"
+              th:object="${ingreso}"
+              method="post">
+
+            <label for="codigoAnimal">Código del animal:</label>
+            <input type="text" id="codigoAnimal"
+                   th:field="*{codigoAnimal}" required>
+
+            <label for="fechaIngreso">Fecha de ingreso:</label>
+            <input type="date" id="fechaIngreso"
+                   th:field="*{fechaIngreso}" required>
+
+            <label for="fechaSalida">Fecha de salida:</label>
+            <input type="date" id="fechaSalida"
+                   th:field="*{fechaSalida}">
+
+            <label for="veterinarioId">Veterinario responsable:</label>
+
+            <select id="veterinarioId"
+                    th:field="*{veterinarioId}" required>
+
+                <option value="">Selecciona veterinario</option>
+
+                <option th:each="veterinario : ${veterinarios}"
+                        th:value="${veterinario.id}"
+                        th:text="${veterinario.nombre + ' ' + veterinario.apellidos}">
+                </option>
+
+            </select>
+
+            <label for="medicacion">Medicación prescrita:</label>
+            <textarea id="medicacion"
+                      th:field="*{medicacion}"
+                      rows="5"></textarea>
+
+            <button type="submit">Guardar ingreso clínico</button>
+
+        </form>
+
+        <h3>Historial de ingresos</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Fecha de ingreso</th>
+                    <th>Fecha de salida</th>
+                    <th>Veterinario</th>
+                    <th>Medicación</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="ingreso : ${ingresos}">
+                    <td th:text="${ingreso.fechaIngreso}"></td>
+                    <td th:text="${ingreso.fechaSalida}"></td>
+                    <td th:text="${ingreso.veterinario}"></td>
+                    <td th:text="${ingreso.medicacion}"></td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(ingresos)}">
+                    <td colspan="4">No hay ingresos registrados.</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <p>
+            <a th:href="@{/animales}">Volver a animales</a>
+        </p>
+
+    </main>
+
+</body>
+</html>
