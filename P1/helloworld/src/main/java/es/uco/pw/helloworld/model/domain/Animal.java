@@ -1,5 +1,8 @@
-package es.uco.pw.helloworld.model;
+package es.uco.pw.helloworld.model.domain;
 import java.time.LocalDate;
+
+import es.uco.pw.helloworld.model.EstadoSalud;
+import es.uco.pw.helloworld.model.Veterinario;
 
 public class Animal {
     private Long id;
@@ -12,6 +15,11 @@ public class Animal {
     private LocalDate fechaFallecimiento;
     private Recinto recinto;
     private Veterinario veterinario;
+
+    public Animal()
+    {
+        
+    }
     
     public Animal(Long id, String codigoRegistro, String especie, String raza, String nombre, int edad,
             EstadoSalud estadoSalud, LocalDate fechaFallecimiento, Recinto recinto, Veterinario veterinario) {

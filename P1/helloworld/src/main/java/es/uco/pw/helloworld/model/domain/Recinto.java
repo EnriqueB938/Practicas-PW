@@ -1,4 +1,4 @@
-package es.uco.pw.helloworld.model;
+package es.uco.pw.helloworld.model.domain;
 
 public class Recinto {
     private Long id;
