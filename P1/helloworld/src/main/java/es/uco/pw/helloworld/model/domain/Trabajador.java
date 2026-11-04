@@ -1,4 +1,4 @@
-package es.uco.pw.helloworld.model;
+package es.uco.pw.helloworld.model.domain;
 import java.time.LocalDate;
 
 public class Trabajador {
@@ -6,16 +6,24 @@ public class Trabajador {
     private String nombre;
     private String apellidos;
     private String dni;
+    private String categoria;
+    private String numeroColegiado;
     private LocalDate fechaNacimiento;
     private String direccion;
     private LocalDate fechaAlta;
 
-    public Trabajador(Long id, String nombre, String apellidos, String dni, LocalDate fechaNacimiento, String direccion,
-            LocalDate fechaAlta) {
+    public Trabajador(){
+
+    }
+
+    public Trabajador(Long id, String nombre, String apellidos, String dni, String categoria, String numeroColegiado,
+            LocalDate fechaNacimiento, String direccion, LocalDate fechaAlta) {
         this.id = id;
         this.nombre = nombre;
         this.apellidos = apellidos;
         this.dni = dni;
+        this.categoria = categoria;
+        this.numeroColegiado = numeroColegiado;
         this.fechaNacimiento = fechaNacimiento;
         this.direccion = direccion;
         this.fechaAlta = fechaAlta;
@@ -53,6 +61,22 @@ public class Trabajador {
         this.dni = dni;
     }
 
+    public String getCategoria() {
+        return categoria;
+    }
+
+    public void setCategoria(String categoria) {
+        this.categoria = categoria;
+    }
+
+    public String getNumeroColegiado() {
+        return numeroColegiado;
+    }
+
+    public void setNumeroColegiado(String numeroColegiado) {
+        this.numeroColegiado = numeroColegiado;
+    }
+
     public LocalDate getFechaNacimiento() {
         return fechaNacimiento;
     }
@@ -76,4 +100,6 @@ public class Trabajador {
     public void setFechaAlta(LocalDate fechaAlta) {
         this.fechaAlta = fechaAlta;
     }
+    
+    
 }
