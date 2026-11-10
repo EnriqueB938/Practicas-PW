@@ -1,0 +1,33 @@
+/* Se usa el mismo selector que Pico para que nuestras
+   variables tengan la misma prioridad y ganen por cascada */
+:root:not([data-theme="dark"]),
+[data-theme="light"] {
+
+    /* Color principal: azul UCO (enlaces, botones, bordes activos) */
+    --pico-primary: #003366;
+    --pico-primary-background: #003366;
+    --pico-primary-border: #003366;
+    --pico-primary-underline: rgba(0, 51, 102, 0.5);
+
+    /* Al pasar el ratón: azul más claro */
+    --pico-primary-hover: #00509e;
+    --pico-primary-hover-background: #00509e;
+    --pico-primary-hover-border: #00509e;
+    --pico-primary-hover-underline: #00509e;
+
+    /* Sombra al seleccionar un campo del formulario */
+    --pico-primary-focus: rgba(0, 51, 102, 0.25);
+
+    /* Texto sobre fondo azul (por ejemplo, en botones) */
+    --pico-primary-inverse: #ffffff;
+
+    /* Color de los títulos */
+    --pico-h1-color: #003366;
+    --pico-h2-color: #003366;
+    --pico-h3-color: #00509e;
+
+    /* Tipografía */
+    --pico-font-family: Arial, Helvetica, sans-serif;
+    --pico-line-height: 1.5;
+    --pico-font-weight: 400;
+}
