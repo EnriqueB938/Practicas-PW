@@ -1,40 +1,81 @@
+
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<html data-theme="light" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <link rel="stylesheet" th:href="@{/css/pico.classless.min.css}">
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
     <title>Refugio de Animales</title>
+
     <style>
-        body 
-        {
+        body {
             font-family: Arial, sans-serif;
             text-align: center;
             padding-top: 50px;
         }
-        .imagen-centrada 
-        {
+
+        .imagen-centrada {
             max-width: 450px;
             height: auto;
             display: block;
             margin: 0 auto 30px auto;
         }
+
+        .menu-principal {
+            margin-top: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .boton-home {
+            display: inline-block;
+            padding: 15px 25px;
+            background-color: #003366;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .boton-home:hover {
+            background-color: #00509e;
+        }
     </style>
 </head>
+
 <body>
+
     <img th:src="@{/images/UCO.jpg}" alt="Logo UCO" class="imagen-centrada" />
+
     <h2>Bienvenido al refugio de animales</h2>
+
+    <p>Selecciona la sección que deseas gestionar:</p>
+
+    <nav class="menu-principal">
+
+        <a class="boton-home" th:href="@{/animales}">
+            Animales
+        </a>
+
+        <a class="boton-home" th:href="@{/adopciones}">
+            Adopciones
+        </a>
+
+        <a class="boton-home" th:href="@{/trabajadores}">
+            Trabajadores
+        </a>
+
+        <a class="boton-home" th:href="@{/visitas}">
+            Visitas
+        </a>
+
+    </nav>
+
 </body>
-    <div style="margin-top: 40px; display: flex; justify-content: center; gap: 20px;">
-
-        <a th:href="@{/visitas/asignar}" 
-           style="padding: 15px 25px; background-color: #003366; color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">
-           Gestionar Visitas
-        </a>
-
-        <a th:href="@{/animales/alta}" 
-           style="padding: 15px 25px; background-color: #003366; color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">
-           Registrar Animal
-        </a>
-    </div>
 </html>
