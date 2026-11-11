@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.support.SessionStatus;
 import org.springframework.web.servlet.ModelAndView;
 import java.util.ArrayList;
+import java.util.List;
 
 import es.uco.pw.helloworld.model.domain.Animal;
 import es.uco.pw.helloworld.model.domain.IngresoHospital;
@@ -40,23 +41,35 @@ public class AnimalController {
 
     @PostMapping("/alta")
     public String procesarAltaAnimal(@ModelAttribute Animal animal, org.springframework.validation.BindingResult result, SessionStatus sessionStatus) {
-        System.out.println("=== PETICIÓN POST RECIBIDA EN /animales/alta ===");
-
         if (result.hasErrors()) {
-            System.err.println("=== ERRORES EN EL FORMULARIO: " + result.getAllErrors() + " ===");
             return "animales/alta";
         }
 
         boolean success = animalRepository.addAnimal(animal);
 
         if (success) {
-            System.out.println("=== ÉXITO: ANIMAL GUARDADO CORRECTAMENTE EN MYSQL ===");
             sessionStatus.setComplete();
-            return "redirect:/animales";
+            return "redirect:/animales/listado"; // Redirijo directamente al listado tras guardar
         } else {
-            System.err.println("=== ERROR: NO SE HA PUDIDO GUARDAR EL ANIMAL ===");
             return "animales/alta";
         }
+    }
+
+    // Añado la consulta SELECT para traer todos los animales de la base de datos
+    @GetMapping("/listado")
+    public ModelAndView mostrarListado() {
+        ModelAndView mav = new ModelAndView("animales/listado");
+        
+        // Ejecuto el SELECT a través de mi repositorio
+        List<Animal> listaAnimales = animalRepository.findAllAnimals();
+        
+        // Si la base de datos devuelve nulo por algún error, mando una lista vacía para evitar fallos
+        if (listaAnimales == null) {
+            listaAnimales = new ArrayList<>();
+        }
+
+        mav.addObject("animales", listaAnimales);
+        return mav;
     }
 
     @GetMapping("/historial")
