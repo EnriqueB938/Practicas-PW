@@ -244,3 +244,53 @@ form[method="get"] select {
 form[method="get"] button[type="submit"] {
     margin: 0;
 }
+
+/* ---------- 7. Tablas ---------- */
+table {
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #d0d7e2;                 /* marco alrededor de la tabla */
+    border-radius: var(--pico-border-radius);  /* esquinas redondeadas */
+    overflow: hidden;                          /* para que se vean las esquinas redondeadas */
+}
+
+thead th {
+    background-color: var(--pico-primary-background);  /* cabecera azul UCO */
+    color: #ffffff;
+    border-bottom: none;
+}
+
+tbody tr:nth-child(even) td {
+    background-color: #f4f6f9;                 /* filas pares en gris clarito */
+}
+
+tbody tr:hover td {
+    background-color: #e6eef7;                 /* fila resaltada al pasar el ratón */
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Fila "No hay ... para mostrar" */
+td[colspan] {
+    text-align: center;
+    font-style: italic;
+    color: #6b7280;
+}
+
+/* Móvil: tablas compactas y, si aun así no caben, con scroll horizontal */
+@media (max-width: 768px) {
+    table {
+        display: block;
+        width: max-content;           /* la caja se ajusta a la tabla */
+        max-width: 100%;              /* pero nunca más ancha que la pantalla */
+        overflow-x: auto;             /* si no cabe, barra de desplazamiento */
+    }
+
+    th,
+    td {
+        padding: 0.5rem 0.6rem;
+        font-size: 0.85rem;
+    }
+}
