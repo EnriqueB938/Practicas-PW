@@ -294,3 +294,40 @@ td[colspan] {
         font-size: 0.85rem;
     }
 }
+
+/* ---------- 8. Página de inicio ---------- */
+main.inicio {
+    text-align: center;
+}
+
+.imagen-centrada {
+    display: block;
+    width: 350px;
+    max-width: 100%;               /* en móvil no se sale de la pantalla */
+    height: auto;
+    margin: 1rem auto 1.5rem auto;
+}
+
+.botones-inicio {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.boton {
+    display: inline-block;
+    padding: 0.9rem 1.8rem;
+    color: #ffffff;
+    background-color: var(--pico-primary-background);
+    border-radius: var(--pico-border-radius);
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.boton:hover {
+    color: #ffffff;
+    background-color: var(--pico-primary-hover-background);
+    text-decoration: none;
+}
