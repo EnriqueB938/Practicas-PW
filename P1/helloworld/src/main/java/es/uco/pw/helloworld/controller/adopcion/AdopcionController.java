@@ -113,7 +113,7 @@ public class AdopcionController {
     @GetMapping("/listado")
     public ModelAndView mostrarListadoAdopciones() {
         ModelAndView mav = new ModelAndView("adopciones/listado");
-        mav.addObject("adopciones", new ArrayList<Adopcion>());
+        mav.addObject("adopciones", new ArrayList<AdopcionDTO>());
         return mav;
     }
 

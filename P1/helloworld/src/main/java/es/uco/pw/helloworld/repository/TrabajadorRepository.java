@@ -1,0 +1,74 @@
+package es.uco.pw.helloworld.repository;
+
+import es.uco.pw.helloworld.model.domain.TrabajadorDTO;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+
+@Repository
+public class TrabajadorRepository extends AbstractRepository {
+
+    //Constructor base que nos permite conectarnos al JDBCTemplate
+    public TrabajadorRepository(JdbcTemplate jdbcTemplate) {
+        super(jdbcTemplate);
+    }
+
+    public boolean guardarTrabajador(TrabajadorDTO t) 
+    {
+        String sql = sqlQueries.getProperty("trabajador.insert");
+        int rows = jdbcTemplate.update(sql, 
+            t.getDni(), t.getNombre(), t.getApellidos(), t.getFechaNacimiento(), 
+            t.getDireccion(), t.getCategoria(), t.getNumeroColegiado());
+        return rows > 0;
+    }
+
+    public List<TrabajadorDTO> obtenerTodos() 
+    {
+        String sql = sqlQueries.getProperty("trabajador.findAll");
+        return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(TrabajadorDTO.class));
+    }
+
+    public List<TrabajadorDTO> obtenerPorCategoria(String categoria) 
+    {
+        String sql = sqlQueries.getProperty("trabajador.findByCategoria");
+        return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(TrabajadorDTO.class), categoria);
+    }
+
+    public List<TrabajadorDTO> obtenerMonitores() 
+    {
+        String sql = sqlQueries.getProperty("trabajador.findMonitores");
+        return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(TrabajadorDTO.class));
+    }
+
+    public List<TrabajadorDTO> obtenerMonitoresPorDia(String dia) 
+    {
+        String sql = sqlQueries.getProperty("trabajador.findMonitoresByDia");
+        return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(TrabajadorDTO.class), dia);
+    }
+
+    @Transactional
+    public boolean guardarDisponibilidad(Long monitorId, List<String> dias) 
+    {
+        try 
+        {
+            String sqlDelete = sqlQueries.getProperty("disponibilidad.deleteByMonitor");
+            jdbcTemplate.update(sqlDelete, monitorId);
+            
+            if (dias != null && !dias.isEmpty()) 
+            {
+                String sqlInsert = sqlQueries.getProperty("disponibilidad.insert");
+                for (String dia : dias) 
+                {
+                    jdbcTemplate.update(sqlInsert, monitorId, dia);
+                }
+            }
+            return true;
+        } 
+        catch (Exception e) 
+        {
+            return false;
+        }
+    }
+}
