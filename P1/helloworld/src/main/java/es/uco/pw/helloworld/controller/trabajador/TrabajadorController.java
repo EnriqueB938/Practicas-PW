@@ -33,7 +33,13 @@ public class TrabajadorController {
     @PostMapping("/alta")
     public String registrarTrabajador(@ModelAttribute("trabajador") TrabajadorDTO trabajadorDTO) 
     {
+        if (trabajadorRepository.existeTrabajador(trabajadorDTO.getDni())) 
+        {
+            return "redirect:/trabajadores/alta?error=dni_existe"; 
+        }
+
         boolean guardado = trabajadorRepository.guardarTrabajador(trabajadorDTO);
+        
         if (guardado) 
         {
             return "redirect:/trabajadores/listado";
@@ -74,6 +80,20 @@ public class TrabajadorController {
             @RequestParam("monitorId") Long monitorId, 
             @RequestParam(value = "dias", required = false) List<String> dias) 
     {
+        if (dias != null && !dias.isEmpty()) 
+        {
+            boolean todosCubiertos = trabajadorRepository.contarDiasCubiertos() == 5;
+            if (!todosCubiertos) 
+            {
+                for (String dia : dias) 
+                {
+                    if (trabajadorRepository.estaDiaOcupado(dia)) 
+                    {
+                        return "redirect:/trabajadores/disponibilidad?error=dias_vacantes_pendientes";
+                    }
+                }
+            }
+        }
         boolean guardado = trabajadorRepository.guardarDisponibilidad(monitorId, dias);
         if (guardado) 
         {

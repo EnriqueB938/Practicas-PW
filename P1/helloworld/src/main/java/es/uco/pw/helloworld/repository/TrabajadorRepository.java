@@ -48,6 +48,27 @@ public class TrabajadorRepository extends AbstractRepository {
         return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(TrabajadorDTO.class), dia);
     }
 
+    public boolean existeTrabajador(String dni) 
+    {
+        String sql = sqlQueries.getProperty("trabajador.countByDni");
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, dni);
+        return count != null && count > 0;
+    }
+
+    public int contarDiasCubiertos() 
+    {
+        String sql = sqlQueries.getProperty("disponibilidad.countDiasDistintos");
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class);
+        return count != null ? count : 0;
+    }
+
+    public boolean estaDiaOcupado(String dia) 
+    {
+        String sql = sqlQueries.getProperty("disponibilidad.isDiaOcupado");
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, dia);
+        return count != null && count > 0;
+    }
+
     @Transactional
     public boolean guardarDisponibilidad(Long monitorId, List<String> dias) 
     {

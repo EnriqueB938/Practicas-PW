@@ -1,7 +1,6 @@
 package es.uco.pw.helloworld.repository;
 
-import es.uco.pw.helloworld.model.domain.Animal;
-import es.uco.pw.helloworld.model.EstadoSalud;
+import es.uco.pw.helloworld.model.domain.AnimalDTO;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -18,21 +17,21 @@ public class AnimalRepository extends AbstractRepository {
         super(jdbcTemplate);
     }
 
-    public List<Animal> findAllAnimals() {
+    public List<AnimalDTO> findAllAnimals() {
         try {
             String query = sqlQueries.getProperty("select-findAllAnimals");
             if (query != null) {
-                return jdbcTemplate.query(query, new RowMapper<Animal>() {
+                return jdbcTemplate.query(query, new RowMapper<AnimalDTO>() {
                     @Override
-                    public Animal mapRow(ResultSet rs, int rowNumber) throws SQLException {
-                        Animal animal = new Animal();
-                        animal.setId(rs.getLong("id"));
+                    public AnimalDTO mapRow(ResultSet rs, int rowNumber) throws SQLException {
+                        AnimalDTO animal = new AnimalDTO();
+                        animal.setRecintoId(rs.getLong("id"));
                         animal.setCodigoRegistro(rs.getString("codigo_registro"));
                         animal.setEspecie(rs.getString("especie"));
                         animal.setRaza(rs.getString("raza"));
                         animal.setNombre(rs.getString("nombre"));
                         animal.setEdad(rs.getInt("edad"));
-                        animal.setEstadoSalud(EstadoSalud.valueOf(rs.getString("estado_salud")));
+                        animal.setEstadoSalud((rs.getString("estado_salud")));
                         return animal;
                     }
                 });
@@ -44,13 +43,13 @@ public class AnimalRepository extends AbstractRepository {
         return null;
     }
 
-    public boolean addAnimal(Animal animal) {
+    public boolean addAnimal(AnimalDTO animal) {
         try {
             String query = sqlQueries.getProperty("insert-addAnimal");
             System.out.println("=== CONSULTA SQL A EJECUTAR: " + query + " ===");
 
             if (query != null) {
-                String estadoStr = (animal.getEstadoSalud() != null) ? animal.getEstadoSalud().name() : "SANO";
+                String estadoStr = (animal.getEstadoSalud() != null) ? animal.getEstadoSalud() : "SANO";
 
                 System.out.println("=== DATOS A INSERTAR ===");
                 System.out.println("Código: " + animal.getCodigoRegistro());

@@ -1,7 +1,7 @@
-package es.uco.pw.helloworld.model;
+package es.uco.pw.helloworld.model.domain;
 import java.time.LocalDate;
 
-public class Adoptante {
+public class AdoptanteDTO {
     private Long id;
     private String nombre;
     private String apellidos;
@@ -10,7 +10,7 @@ public class Adoptante {
     private LocalDate fechaNacimiento;
     private String telefono;
     
-    public Adoptante(Long id, String nombre, String apellidos, String dni, String direccion, LocalDate fechaNacimiento,
+    public AdoptanteDTO(Long id, String nombre, String apellidos, String dni, String direccion, LocalDate fechaNacimiento,
             String telefono) {
         this.id = id;
         this.nombre = nombre;

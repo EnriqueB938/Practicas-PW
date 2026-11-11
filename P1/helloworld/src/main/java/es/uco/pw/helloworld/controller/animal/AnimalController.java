@@ -10,10 +10,10 @@ import org.springframework.web.servlet.ModelAndView;
 import java.util.ArrayList;
 import java.util.List;
 
-import es.uco.pw.helloworld.model.domain.Animal;
+import es.uco.pw.helloworld.model.domain.AnimalDTO;
 import es.uco.pw.helloworld.model.domain.IngresoHospital;
 import es.uco.pw.helloworld.model.domain.Recinto;
-import es.uco.pw.helloworld.model.domain.Trabajador;
+import es.uco.pw.helloworld.model.domain.TrabajadorDTO;
 import es.uco.pw.helloworld.repository.AnimalRepository;
 
 @Controller
@@ -34,13 +34,13 @@ public class AnimalController {
     @GetMapping("/alta")
     public ModelAndView mostrarAlta() {
         ModelAndView mav = new ModelAndView("animales/alta");
-        mav.addObject("animal", new Animal());
+        mav.addObject("animal", new AnimalDTO());
         mav.addObject("recintos", new ArrayList<Recinto>());
         return mav;
     }
 
     @PostMapping("/alta")
-    public String procesarAltaAnimal(@ModelAttribute Animal animal, org.springframework.validation.BindingResult result, SessionStatus sessionStatus) {
+    public String procesarAltaAnimal(@ModelAttribute AnimalDTO animal, org.springframework.validation.BindingResult result, SessionStatus sessionStatus) {
         if (result.hasErrors()) {
             return "animales/alta";
         }
@@ -61,7 +61,7 @@ public class AnimalController {
         ModelAndView mav = new ModelAndView("animales/listado");
         
         // Ejecuto el SELECT a través de mi repositorio
-        List<Animal> listaAnimales = animalRepository.findAllAnimals();
+        List<AnimalDTO> listaAnimales = animalRepository.findAllAnimals();
         
         // Si la base de datos devuelve nulo por algún error, mando una lista vacía para evitar fallos
         if (listaAnimales == null) {
@@ -76,7 +76,7 @@ public class AnimalController {
     public ModelAndView mostrarHistorial() {
         ModelAndView mav = new ModelAndView("animales/historial-clinico");
         mav.addObject("ingreso", new IngresoHospital());
-        mav.addObject("veterinarios", new ArrayList<Trabajador>());
+        mav.addObject("veterinarios", new ArrayList<TrabajadorDTO>());
         mav.addObject("ingresos", new ArrayList<IngresoHospital>());
         return mav;
     }
@@ -98,8 +98,8 @@ public class AnimalController {
     @GetMapping("/veterinario")
     public ModelAndView mostrarVeterinario() {
         ModelAndView mav = new ModelAndView("animales/veterinario");
-        mav.addObject("veterinarios", new ArrayList<Trabajador>());
-        mav.addObject("animalesVeterinario", new ArrayList<Animal>());
+        mav.addObject("veterinarios", new ArrayList<TrabajadorDTO>());
+        mav.addObject("animalesVeterinario", new ArrayList<AnimalDTO>());
         return mav;
     }
 }

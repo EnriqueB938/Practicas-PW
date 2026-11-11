@@ -7,7 +7,7 @@ import java.util.ArrayList;
 
 import es.uco.pw.helloworld.model.domain.Asignacion;
 import es.uco.pw.helloworld.model.domain.CentroEducativo;
-import es.uco.pw.helloworld.model.domain.SolicitudVisita;
+import es.uco.pw.helloworld.model.domain.SolicitudVisitaDTO;
 
 @Controller
 public class VisitaController {
@@ -27,7 +27,7 @@ public class VisitaController {
     @GetMapping("/visitas/solicitudes")
     public ModelAndView mostrarSolicitudes() {
         ModelAndView mav = new ModelAndView("visitas/solicitudes");
-        mav.addObject("solicitud", new SolicitudVisita()); 
+        mav.addObject("solicitud", new SolicitudVisitaDTO()); 
         mav.addObject("centros", new ArrayList<>()); 
         return mav;
     }

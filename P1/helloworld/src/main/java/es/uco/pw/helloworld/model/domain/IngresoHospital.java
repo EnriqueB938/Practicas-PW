@@ -4,7 +4,7 @@ import java.time.LocalDate;
 public class IngresoHospital {
     private Long codigoAnimal;
     private String nombreAnimal;
-    private Animal animal;
+    private AnimalDTO animal;
     private LocalDate fechaLlegada;
     private Integer diasIngresado;
     private Long veterinarioId;
@@ -17,7 +17,7 @@ public class IngresoHospital {
         
     }
 
-    public IngresoHospital(Long codigoAnimal, String nombreAnimal, Animal animal, LocalDate fechaLlegada,
+    public IngresoHospital(Long codigoAnimal, String nombreAnimal, AnimalDTO animal, LocalDate fechaLlegada,
             Integer diasIngresado, Long veterinarioId, String veterinario, LocalDate fechaIngreso,
             LocalDate fechaSalida, String medicacion) {
         this.codigoAnimal = codigoAnimal;
@@ -48,11 +48,11 @@ public class IngresoHospital {
         this.nombreAnimal = nombreAnimal;
     }
 
-    public Animal getAnimal() {
+    public AnimalDTO getAnimal() {
         return animal;
     }
 
-    public void setAnimal(Animal animal) {
+    public void setAnimal(AnimalDTO animal) {
         this.animal = animal;
     }
 
