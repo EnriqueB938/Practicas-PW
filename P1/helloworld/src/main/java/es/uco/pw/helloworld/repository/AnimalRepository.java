@@ -1,7 +1,9 @@
 package es.uco.pw.helloworld.repository;
 
 import es.uco.pw.helloworld.model.domain.AnimalDTO;
+import es.uco.pw.helloworld.model.domain.IngresoDTO;
 import es.uco.pw.helloworld.model.domain.RecintoDTO;
+import es.uco.pw.helloworld.model.domain.VeterinarioDTO;
 
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -11,6 +13,9 @@ import org.springframework.stereotype.Repository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
+
+import org.springframework.transaction.annotation.Transactional;
+import java.util.ArrayList;
 
 @Repository
 public class AnimalRepository extends AbstractRepository {
@@ -127,6 +132,69 @@ public List<AnimalDTO> findAnimalesByRecinto(Long idRecinto) {
             exception.printStackTrace();
         }
         return new java.util.ArrayList<>();
+    }
+    @Transactional
+    public boolean saveIngreso(IngresoDTO ingreso) {
+        try {
+            String sqlInsert = sqlQueries.getProperty("insert-ingreso");
+            String sqlUpdate = sqlQueries.getProperty("update-veterinarioAnimal");
+            
+            // 1. Guardar el ingreso
+            jdbcTemplate.update(sqlInsert, 
+                ingreso.getCodigoAnimal(), 
+                ingreso.getFechaIngreso(), 
+                ingreso.getFechaSalida(), 
+                ingreso.getMedicacion());
+                
+            // 2. Asignar el veterinario al animal
+            jdbcTemplate.update(sqlUpdate, 
+                ingreso.getVeterinarioId(), 
+                ingreso.getCodigoAnimal());
+                
+            return true;
+        } catch (Exception e) {
+            System.err.println("=== ERROR AL GUARDAR EL INGRESO ===");
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public List<IngresoDTO> findAllIngresos() {
+        try {
+            String query = sqlQueries.getProperty("select-findAllIngresos");
+            return jdbcTemplate.query(query, new org.springframework.jdbc.core.RowMapper<IngresoDTO>() {
+                @Override
+                public IngresoDTO mapRow(ResultSet rs, int rowNumber) throws SQLException {
+                    IngresoDTO dto = new IngresoDTO();
+                    dto.setFechaIngreso(rs.getDate("fecha_llegada") != null ? rs.getDate("fecha_llegada").toLocalDate() : null);
+                    dto.setFechaSalida(rs.getDate("fecha_salida") != null ? rs.getDate("fecha_salida").toLocalDate() : null);
+                    dto.setMedicacion(rs.getString("medicacion"));
+                    dto.setVeterinario(rs.getString("veterinario"));
+                    return dto;
+                }
+            });
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ArrayList<>();
+        }
+    }
+    public List<VeterinarioDTO> findAllVeterinarios() {
+        try {
+            String query = sqlQueries.getProperty("select-findAllVeterinarios");
+            return jdbcTemplate.query(query, new org.springframework.jdbc.core.RowMapper<VeterinarioDTO>() {
+                @Override
+                public VeterinarioDTO mapRow(ResultSet rs, int rowNumber) throws SQLException {
+                    VeterinarioDTO dto = new VeterinarioDTO();
+                    dto.setId(rs.getLong("id"));
+                    dto.setNombre(rs.getString("nombre"));
+                    dto.setApellidos(rs.getString("apellidos"));
+                    return dto;
+                }
+            });
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ArrayList<>();
+        }
     }
 
 }

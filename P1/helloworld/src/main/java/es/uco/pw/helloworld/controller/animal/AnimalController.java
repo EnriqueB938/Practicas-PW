@@ -11,10 +11,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import es.uco.pw.helloworld.model.domain.AnimalDTO;
+import es.uco.pw.helloworld.model.domain.IngresoDTO;
 import es.uco.pw.helloworld.model.domain.IngresoHospital;
 import es.uco.pw.helloworld.model.domain.Recinto;
 import es.uco.pw.helloworld.model.domain.RecintoDTO;
 import es.uco.pw.helloworld.model.domain.TrabajadorDTO;
+import es.uco.pw.helloworld.model.domain.VeterinarioDTO;
 import es.uco.pw.helloworld.repository.AnimalRepository;
 
 @Controller
@@ -73,18 +75,8 @@ public class AnimalController {
         return mav;
     }
 
-    @GetMapping("/historial")
-    public ModelAndView mostrarHistorial() {
-        ModelAndView mav = new ModelAndView("animales/historial-clinico");
-        mav.addObject("ingreso", new IngresoHospital());
-        mav.addObject("veterinarios", new ArrayList<TrabajadorDTO>());
-        mav.addObject("ingresos", new ArrayList<IngresoHospital>());
-        return mav;
-    }
-
     @GetMapping("/recintos")
     public ModelAndView mostrarRecintos() {
-        // Si tu archivo recintos.html está dentro de una carpeta "animales", usa "animales/recintos"
         ModelAndView mav = new ModelAndView("animales/recintos"); 
         
         List<RecintoDTO> listaRecintos = animalRepository.findAllRecintos();
@@ -106,5 +98,30 @@ public class AnimalController {
         mav.addObject("veterinarios", new ArrayList<TrabajadorDTO>());
         mav.addObject("animalesVeterinario", new ArrayList<AnimalDTO>());
         return mav;
+    }
+
+    @GetMapping("/historial")
+    public ModelAndView mostrarHistorialClinico() {
+        ModelAndView mav = new ModelAndView("animales/historial-clinico");
+
+        mav.addObject("ingreso", new IngresoDTO());
+        mav.addObject("ingresos", animalRepository.findAllIngresos());
+
+        // Recuperamos la lista y comprobamos por consola
+        List<VeterinarioDTO> listaVeterinarios = animalRepository.findAllVeterinarios();
+        System.out.println("=== VETERINARIOS ENCONTRADOS: " + listaVeterinarios.size() + " ===");
+
+        mav.addObject("veterinarios", listaVeterinarios); // Pasamos la lista al HTML
+
+        return mav;
+    }
+
+    @PostMapping("/ingreso")
+    public String guardarIngreso(@ModelAttribute("ingreso") IngresoDTO ingresoDTO) {
+        boolean exito = animalRepository.saveIngreso(ingresoDTO);
+        if (exito) {
+            return "redirect:/animales/historial";
+        }
+        return "animales/historial-clinico"; // Si falla, recarga la vista
     }
 }
