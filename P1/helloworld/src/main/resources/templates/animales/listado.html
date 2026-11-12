@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html data-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/pico.classless.min.css}">
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <title>Animales del recinto</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Refugio de animales</h1>
+        <p>Consulta de animales por recinto</p>
+    </header>
+
+    <nav>
+        <a th:href="@{/}">Inicio</a>
+        <a th:href="@{/trabajadores}">Trabajadores</a>
+        <a th:href="@{/animales}">Animales</a>
+        <a th:href="@{/adopciones}">Adopciones</a>
+        <a th:href="@{/visitas}">Visitas</a>
+    </nav>
+
+    <main>
+
+        <h2>Animales del recinto</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Especie</th>
+                    <th>Raza</th>
+                    <th>Nombre</th>
+                    <th>Edad</th>
+                    <th>Estado de salud</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="animal : ${animales}">
+                    <td th:text="${animal.codigoRegistro}"></td>
+                    <td th:text="${animal.especie}"></td>
+                    <td th:text="${animal.raza}"></td>
+                    <td th:text="${animal.nombre}"></td>
+                    <td th:text="${animal.edad}"></td>
+                    <td th:text="${animal.estadoSalud}"></td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(animales)}">
+                    <td colspan="6">
+                        No hay animales registrados en este recinto.
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <p>
+            <a th:href="@{/animales/recintos}">
+                Volver a la lista de recintos
+            </a>
+        </p>
+
+    </main>
+
+</body>
+</html>
