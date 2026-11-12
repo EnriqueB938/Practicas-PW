@@ -59,7 +59,7 @@ public class AdopcionController {
     }
 
     @GetMapping("/listado")
-    public ModelAndView mostrarListado() {
+    public ModelAndView mostrarListadoAdopciones() {
         ModelAndView mav = new ModelAndView("adopciones/listado");
         
         List<AdopcionDTO> listaAdopciones = adopcionRepository.findAllAdopciones();

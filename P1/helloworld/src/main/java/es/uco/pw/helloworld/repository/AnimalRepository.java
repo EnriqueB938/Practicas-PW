@@ -27,7 +27,6 @@ public class AnimalRepository extends AbstractRepository {
                     @Override
                     public AnimalDTO mapRow(ResultSet rs, int rowNumber) throws SQLException {
                         AnimalDTO animal = new AnimalDTO();
-                        animal.setRecintoId(rs.getLong("id"));
                         animal.setCodigoRegistro(rs.getString("codigo_registro"));
                         animal.setEspecie(rs.getString("especie"));
                         animal.setRaza(rs.getString("raza"));
@@ -90,7 +89,6 @@ public class AnimalRepository extends AbstractRepository {
                 @Override
                 public RecintoDTO mapRow(ResultSet rs, int rowNumber) throws SQLException {
                     RecintoDTO dto = new RecintoDTO();
-                    dto.setId(rs.getLong("id"));
                     dto.setNombre(rs.getString("nombre"));
                     dto.setUbicacion(rs.getString("ubicacion"));
                     dto.setCapacidadMaxima(rs.getInt("capacidadMaxima"));
@@ -114,7 +112,6 @@ public List<AnimalDTO> findAnimalesByRecinto(Long idRecinto) {
                     @Override
                     public AnimalDTO mapRow(ResultSet rs, int rowNumber) throws SQLException {
                         AnimalDTO dto = new AnimalDTO();
-                        dto.setId(rs.getLong("id"));
                         dto.setCodigoRegistro(rs.getString("codigo_registro"));
                         dto.setEspecie(rs.getString("especie"));
                         dto.setRaza(rs.getString("raza"));
