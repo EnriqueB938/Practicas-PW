@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Repository
@@ -76,6 +77,31 @@ public class AdopcionRepository extends AbstractRepository {
             exception.printStackTrace();
         }
         return null;
+    }
+    
+    public List<AdopcionDTO> findAdopcionesByDni(String dni) {
+        try {
+            String query = sqlQueries.getProperty("select-findAdopcionesByDni");
+            if (query != null) {
+                // Le pasamos el 'dni' como parámetro al final del jdbcTemplate.query
+                return jdbcTemplate.query(query, new RowMapper<AdopcionDTO>() {
+                    @Override
+                    public AdopcionDTO mapRow(ResultSet rs, int rowNumber) throws SQLException {
+                        AdopcionDTO dto = new AdopcionDTO();
+                        dto.setFecha(rs.getDate("fecha") != null ? rs.getDate("fecha").toLocalDate() : null);
+                        dto.setNombreAnimal(rs.getString("nombreAnimal"));
+                        dto.setEspecie(rs.getString("especie"));
+                        dto.setDniAdoptante(rs.getString("dniAdoptante"));
+                        dto.setEstado(rs.getString("estado"));
+                        return dto;
+                    }
+                }, dni);
+            }
+        } catch (DataAccessException exception) {
+            System.err.println("=== ERROR AL RECUPERAR ADOPCIONES POR DNI ===");
+            exception.printStackTrace();
+        }
+        return new ArrayList<>(); // Devuelvo lista vacía si falla para no romper el HTML
     }
 
     // Uso @Transactional para asegurar que tanto el animal como la adopción se actualizan a la vez

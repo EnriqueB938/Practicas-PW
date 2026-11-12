@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.support.SessionStatus;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -97,23 +98,16 @@ public class AdopcionController {
     }
 
     @GetMapping("/persona")
-    public ModelAndView mostrarAdopcionesPersona() {
+    public ModelAndView mostrarAdopcionesPersona(@RequestParam(name = "dni", required = false) String dni) {
         ModelAndView mav = new ModelAndView("adopciones/persona");
-        mav.addObject("adopciones", new ArrayList<AdopcionDTO>()); 
-        return mav;
-    }
-
-    @GetMapping("/alta")
-    public ModelAndView mostrarAltaAdopcion() {
-        ModelAndView mav = new ModelAndView("adopciones/alta");
-        mav.addObject("adopcion", new AdopcionForm());
-        return mav;
-    }
-
-    @GetMapping("/listado")
-    public ModelAndView mostrarListadoAdopciones() {
-        ModelAndView mav = new ModelAndView("adopciones/listado");
-        mav.addObject("adopciones", new ArrayList<AdopcionDTO>());
+        List<AdopcionDTO> listaAdopciones = new ArrayList<>();
+        
+        // Si hay DNI, busco en la BBDD. Si no hay (acaba de entrar a la web), mando lista vacía
+        if (dni != null && !dni.trim().isEmpty()) {
+            listaAdopciones = adopcionRepository.findAdopcionesByDni(dni);
+        }
+        
+        mav.addObject("adopciones", listaAdopciones); 
         return mav;
     }
 
