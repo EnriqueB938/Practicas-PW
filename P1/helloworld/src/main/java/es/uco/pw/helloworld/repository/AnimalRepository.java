@@ -1,6 +1,8 @@
 package es.uco.pw.helloworld.repository;
 
 import es.uco.pw.helloworld.model.domain.AnimalDTO;
+import es.uco.pw.helloworld.model.domain.RecintoDTO;
+
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -79,4 +81,55 @@ public class AnimalRepository extends AbstractRepository {
             return false;
         }
     }
+    
+    public List<RecintoDTO> findAllRecintos() {
+    try {
+        String query = sqlQueries.getProperty("select-findAllRecintos");
+        if (query != null) {
+            return jdbcTemplate.query(query, new RowMapper<RecintoDTO>() {
+                @Override
+                public RecintoDTO mapRow(ResultSet rs, int rowNumber) throws SQLException {
+                    RecintoDTO dto = new RecintoDTO();
+                    dto.setId(rs.getLong("id"));
+                    dto.setNombre(rs.getString("nombre"));
+                    dto.setUbicacion(rs.getString("ubicacion"));
+                    dto.setCapacidadMaxima(rs.getInt("capacidadMaxima"));
+                    dto.setCapacidadActual(rs.getInt("capacidadActual"));
+                    return dto;
+                }
+            });
+        }
+    } catch (DataAccessException exception) {
+        System.err.println("=== ERROR AL RECUPERAR RECINTOS ===");
+        exception.printStackTrace();
+    }
+    return new java.util.ArrayList<>();
+}
+
+public List<AnimalDTO> findAnimalesByRecinto(Long idRecinto) {
+        try {
+            String query = sqlQueries.getProperty("select-findAnimalesByRecinto");
+            if (query != null) {
+                return jdbcTemplate.query(query, new RowMapper<AnimalDTO>() {
+                    @Override
+                    public AnimalDTO mapRow(ResultSet rs, int rowNumber) throws SQLException {
+                        AnimalDTO dto = new AnimalDTO();
+                        dto.setId(rs.getLong("id"));
+                        dto.setCodigoRegistro(rs.getString("codigo_registro"));
+                        dto.setEspecie(rs.getString("especie"));
+                        dto.setRaza(rs.getString("raza"));
+                        dto.setNombre(rs.getString("nombre"));
+                        dto.setEdad(rs.getInt("edad"));
+                        dto.setEstadoSalud(rs.getString("estado_salud"));
+                        return dto;
+                    }
+                }, idRecinto); // Pasamos el ID del recinto a la consulta SQL
+            }
+        } catch (DataAccessException exception) {
+            System.err.println("=== ERROR AL RECUPERAR ANIMALES POR RECINTO ===");
+            exception.printStackTrace();
+        }
+        return new java.util.ArrayList<>();
+    }
+
 }

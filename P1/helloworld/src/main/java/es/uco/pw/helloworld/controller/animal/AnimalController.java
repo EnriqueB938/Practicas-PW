@@ -13,6 +13,7 @@ import java.util.List;
 import es.uco.pw.helloworld.model.domain.AnimalDTO;
 import es.uco.pw.helloworld.model.domain.IngresoHospital;
 import es.uco.pw.helloworld.model.domain.Recinto;
+import es.uco.pw.helloworld.model.domain.RecintoDTO;
 import es.uco.pw.helloworld.model.domain.TrabajadorDTO;
 import es.uco.pw.helloworld.repository.AnimalRepository;
 
@@ -83,8 +84,12 @@ public class AnimalController {
 
     @GetMapping("/recintos")
     public ModelAndView mostrarRecintos() {
-        ModelAndView mav = new ModelAndView("animales/recintos");
-        mav.addObject("recintos", new ArrayList<Recinto>());
+        // Si tu archivo recintos.html está dentro de una carpeta "animales", usa "animales/recintos"
+        ModelAndView mav = new ModelAndView("animales/recintos"); 
+        
+        List<RecintoDTO> listaRecintos = animalRepository.findAllRecintos();
+        mav.addObject("recintos", listaRecintos);
+        
         return mav;
     }
 
