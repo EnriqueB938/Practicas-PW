@@ -2,6 +2,7 @@ package es.uco.pw.helloworld.repository;
 
 import es.uco.pw.helloworld.model.domain.AnimalDTO;
 import es.uco.pw.helloworld.model.domain.IngresoDTO;
+import es.uco.pw.helloworld.model.domain.IngresoHospital;
 import es.uco.pw.helloworld.model.domain.RecintoDTO;
 import es.uco.pw.helloworld.model.domain.VeterinarioDTO;
 
@@ -49,38 +50,38 @@ public class AnimalRepository extends AbstractRepository {
         return null;
     }
 
-    public boolean addAnimal(AnimalDTO animal) {
+    @Transactional
+    public boolean addAnimal(AnimalDTO animal, String recintoSeleccionado) {
         try {
             String query = sqlQueries.getProperty("insert-addAnimal");
-            System.out.println("=== CONSULTA SQL A EJECUTAR: " + query + " ===");
+            String estadoStr = (animal.getEstadoSalud() != null) ? animal.getEstadoSalud() : "SANO";
 
-            if (query != null) {
-                String estadoStr = (animal.getEstadoSalud() != null) ? animal.getEstadoSalud() : "SANO";
-
-                System.out.println("=== DATOS A INSERTAR ===");
-                System.out.println("Código: " + animal.getCodigoRegistro());
-                System.out.println("Especie: " + animal.getEspecie());
-                System.out.println("Raza: " + animal.getRaza());
-                System.out.println("Nombre: " + animal.getNombre());
-                System.out.println("Edad: " + animal.getEdad());
-                System.out.println("Estado Salud: " + estadoStr);
-
-                int result = jdbcTemplate.update(query,
-                        animal.getCodigoRegistro(),
-                        animal.getEspecie(),
-                        animal.getRaza(),
-                        animal.getNombre(),
-                        animal.getEdad(),
-                        estadoStr);
-
-                System.out.println("=== FILAS AFECTADAS EN MYSQL: " + result + " ===");
-                return result > 0;
-            } else {
-                System.err.println("=== ERROR: La clave 'insert-addAnimal' devolvió null. Comprueba sql.properties ===");
-                return false;
+            Long idRecinto = null;
+            if ("HOSPITAL".equals(recintoSeleccionado) || "REQUIERE_ATENCION_VETERINARIA".equals(estadoStr)) {
+                idRecinto = jdbcTemplate.queryForObject(sqlQueries.getProperty("select-findHospitalId"), Long.class);
+            } else if (recintoSeleccionado != null && !recintoSeleccionado.isEmpty()) {
+                idRecinto = Long.parseLong(recintoSeleccionado);
             }
-        } catch (DataAccessException exception) {
-            System.err.println("=== ERROR EN LA EXCEPCIÓN DE MYSQL AL INSERTAR ===");
+
+            int result = jdbcTemplate.update(query,
+                    animal.getCodigoRegistro(),
+                    animal.getEspecie(),
+                    animal.getRaza(),
+                    animal.getNombre(),
+                    animal.getEdad(),
+                    estadoStr,
+                    idRecinto);
+
+            if (result > 0) {
+                jdbcTemplate.update(sqlQueries.getProperty("insert-historialClinico"), animal.getCodigoRegistro());
+                if (idRecinto != null) {
+                    jdbcTemplate.update(sqlQueries.getProperty("update-recintoCapacidad"), idRecinto);
+                }
+                return true;
+            }
+            return false;
+        } catch (Exception exception) {
+            System.err.println("=== ERROR AL INSERTAR ANIMAL ===");
             exception.printStackTrace();
             return false;
         }
@@ -94,6 +95,7 @@ public class AnimalRepository extends AbstractRepository {
                 @Override
                 public RecintoDTO mapRow(ResultSet rs, int rowNumber) throws SQLException {
                     RecintoDTO dto = new RecintoDTO();
+                    dto.setId(rs.getLong("id"));
                     dto.setNombre(rs.getString("nombre"));
                     dto.setUbicacion(rs.getString("ubicacion"));
                     dto.setCapacidadMaxima(rs.getInt("capacidadMaxima"));
@@ -173,6 +175,46 @@ public List<AnimalDTO> findAnimalesByRecinto(Long idRecinto) {
                     return dto;
                 }
             });
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ArrayList<>();
+        }
+    }
+    public List<IngresoHospital> findAllHospitalizados() {
+        try {
+            String query = sqlQueries.getProperty("select-findHospitalizados");
+            return jdbcTemplate.query(query, new RowMapper<IngresoHospital>() {
+                @Override
+                public IngresoHospital mapRow(ResultSet rs, int rowNumber) throws SQLException {
+                    IngresoHospital dto = new IngresoHospital();
+                    dto.setCodigoAnimal(rs.getLong("codigoAnimal"));
+                    dto.setNombreAnimal(rs.getString("nombreAnimal"));
+                    dto.setEspecieAnimal(rs.getString("especieAnimal"));
+                    dto.setFechaIngreso(rs.getDate("fechaIngreso") != null ? rs.getDate("fechaIngreso").toLocalDate() : null);
+                    dto.setDiasIngresado(rs.getInt("diasIngresado"));
+                    return dto;
+                }
+            });
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ArrayList<>();
+        }
+    }
+    public List<AnimalDTO> findAnimalesByVeterinario(Long veterinarioId) {
+        try {
+            String query = sqlQueries.getProperty("select-findAnimalesByVeterinario");
+            return jdbcTemplate.query(query, new RowMapper<AnimalDTO>() {
+                @Override
+                public AnimalDTO mapRow(ResultSet rs, int rowNumber) throws SQLException {
+                    AnimalDTO dto = new AnimalDTO();
+                    dto.setCodigoRegistro(rs.getString("codigo_registro"));
+                    dto.setNombre(rs.getString("nombre"));
+                    dto.setEspecie(rs.getString("especie"));
+                    dto.setEstadoSalud(rs.getString("estado_salud"));
+                    dto.setMedicacion(rs.getString("medicacion"));
+                    return dto;
+                }
+            }, veterinarioId);
         } catch (Exception e) {
             e.printStackTrace();
             return new ArrayList<>();

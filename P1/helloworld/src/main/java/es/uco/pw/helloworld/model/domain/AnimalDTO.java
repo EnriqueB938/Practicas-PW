@@ -9,7 +9,7 @@ public class AnimalDTO
     private Integer edad;
     private String estadoSalud;
     private String medicacion; 
-    private Long recintoId; 
+    private String recintoId;
 
     public AnimalDTO() 
     {
@@ -17,7 +17,7 @@ public class AnimalDTO
     }
 
     public AnimalDTO(String codigoRegistro, String especie, String raza, String nombre, Integer edad,
-            String estadoSalud, String medicacion, Long recintoId) {
+            String estadoSalud, String medicacion, String recintoId) {
         this.codigoRegistro = codigoRegistro;
         this.especie = especie;
         this.raza = raza;
@@ -84,11 +84,11 @@ public class AnimalDTO
         this.medicacion = medicacion;
     }
 
-    public Long getRecintoId() {
+    public String getRecintoId() {
         return recintoId;
     }
 
-    public void setRecintoId(Long recintoId) {
+    public void setRecintoId(String recintoId) {
         this.recintoId = recintoId;
     }
 

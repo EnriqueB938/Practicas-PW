@@ -9,6 +9,7 @@ public class IngresoHospital {
     private Integer diasIngresado;
     private Long veterinarioId;
     private String veterinario;
+    private String especieAnimal;
     private LocalDate fechaIngreso;
     private LocalDate fechaSalida;
     private String medicacion;
@@ -112,7 +113,13 @@ public class IngresoHospital {
     public void setMedicacion(String medicacion) {
         this.medicacion = medicacion;
     }
+    public String getEspecieAnimal() {
+    return especieAnimal;
+    }
 
+    public void setEspecieAnimal(String especieAnimal) {
+        this.especieAnimal = especieAnimal;
+    }
     
 
 }
