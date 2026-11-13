@@ -13,7 +13,6 @@ import java.util.List;
 import es.uco.pw.helloworld.model.domain.AnimalDTO;
 import es.uco.pw.helloworld.model.domain.IngresoDTO;
 import es.uco.pw.helloworld.model.domain.IngresoHospital;
-import es.uco.pw.helloworld.model.domain.Recinto;
 import es.uco.pw.helloworld.model.domain.RecintoDTO;
 import es.uco.pw.helloworld.model.domain.TrabajadorDTO;
 import es.uco.pw.helloworld.model.domain.VeterinarioDTO;
@@ -38,7 +37,7 @@ public class AnimalController {
     public ModelAndView mostrarAlta() {
         ModelAndView mav = new ModelAndView("animales/alta");
         mav.addObject("animal", new AnimalDTO());
-        mav.addObject("recintos", new ArrayList<Recinto>());
+        mav.addObject("recintos", new ArrayList<RecintoDTO>());
         return mav;
     }
 

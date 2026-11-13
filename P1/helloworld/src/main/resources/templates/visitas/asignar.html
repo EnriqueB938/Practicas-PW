@@ -61,50 +61,29 @@
 
         <h2>Asignar monitor a una solicitud</h2>
 
-        <form th:action="@{/visitas/asignar}"
-              th:object="${asignacion}"
-              method="post">
+        <div th:if="${param.exito}" style="color: green; margin-bottom: 1rem;">
+            Monitor asignado correctamente siguiendo el orden cronológico de preferencias.
+        </div>
+        <div th:if="${param.error != null && param.error[0] == 'sin_monitores'}" style="color: red; margin-bottom: 1rem;">
+            No hay monitores disponibles para ninguno de los días preferidos por el centro.
+        </div>
+
+        <form th:action="@{/visitas/asignar}" method="post">
 
             <label for="solicitudId">Solicitud:</label>
 
-            <select id="solicitudId"
-                    th:field="*{solicitudId}" required>
+            <select id="solicitudId" name="solicitudId" required>
 
-                <option value="">Selecciona una solicitud</option>
+                <option value="">Selecciona una solicitud pendiente</option>
 
                 <option th:each="solicitud : ${solicitudes}"
                         th:value="${solicitud.id}"
-                        th:text="${solicitud.nombreCentro}">
+                        th:text="${solicitud.nombreCentro + ' (' + solicitud.nivelEducativo + ')'}">
                 </option>
 
             </select>
 
-            <label for="dia">Día de la visita:</label>
-
-            <select id="dia" th:field="*{dia}" required>
-                <option value="">Selecciona un día preferido</option>
-                <option value="LUNES">Lunes</option>
-                <option value="MARTES">Martes</option>
-                <option value="MIERCOLES">Miércoles</option>
-                <option value="JUEVES">Jueves</option>
-                <option value="VIERNES">Viernes</option>
-            </select>
-
-            <label for="monitorId">Monitor:</label>
-
-            <select id="monitorId"
-                    th:field="*{monitorId}" required>
-
-                <option value="">Selecciona un monitor</option>
-
-                <option th:each="monitor : ${monitoresDisponibles}"
-                        th:value="${monitor.id}"
-                        th:text="${monitor.nombre + ' ' + monitor.apellidos}">
-                </option>
-
-            </select>
-
-            <button type="submit">Asignar visita</button>
+            <button type="submit">Asignar monitor automáticamente</button>
 
         </form>
 

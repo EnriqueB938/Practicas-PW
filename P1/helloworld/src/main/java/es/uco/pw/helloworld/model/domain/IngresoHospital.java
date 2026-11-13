@@ -13,7 +13,8 @@ public class IngresoHospital {
     private LocalDate fechaSalida;
     private String medicacion;
     
-    public IngresoHospital(){
+    public IngresoHospital()
+    {
         
     }
 

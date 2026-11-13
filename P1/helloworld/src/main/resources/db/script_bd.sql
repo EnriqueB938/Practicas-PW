@@ -1,48 +1,47 @@
--- ==============================================================================
--- 1. CREACIÓN DE TABLAS
--- ==============================================================================
+SET FOREIGN_KEY_CHECKS = 0;
 
--- JERARQUÍA DE TRABAJADORES
-CREATE TABLE Trabajador (
+DROP TABLE IF EXISTS visitas_asignadas;
+DROP TABLE IF EXISTS solicitudes_dias;
+DROP TABLE IF EXISTS solicitudes_visita;
+DROP TABLE IF EXISTS centros_educativos;
+DROP TABLE IF EXISTS disponibilidad_monitores;
+DROP TABLE IF EXISTS Adopcion;
+DROP TABLE IF EXISTS Adoptante;
+DROP TABLE IF EXISTS Ingreso;
+DROP TABLE IF EXISTS HistorialClinico;
+DROP TABLE IF EXISTS Animal;
+DROP TABLE IF EXISTS Recinto;
+DROP TABLE IF EXISTS Veterinario;
+DROP TABLE IF EXISTS Administrativo;
+DROP TABLE IF EXISTS trabajadores;
+DROP TABLE IF EXISTS Trabajador; 
+
+SET FOREIGN_KEY_CHECKS = 1;
+
+CREATE TABLE trabajadores (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    dni VARCHAR(15) UNIQUE NOT NULL,
     nombre VARCHAR(50) NOT NULL,
     apellidos VARCHAR(100) NOT NULL,
-    dni VARCHAR(9) UNIQUE NOT NULL,
     fecha_nacimiento DATE NOT NULL,
-    direccion VARCHAR(255),
-    fecha_alta DATE NOT NULL,
-    tipo VARCHAR(20) NOT NULL -- 'ADMINISTRATIVO', 'MONITOR', 'VETERINARIO'
+    direccion VARCHAR(200) NOT NULL,
+    categoria VARCHAR(50) NOT NULL, 
+    numero_colegiado VARCHAR(50) DEFAULT NULL,
+    fecha_alta DATE NOT NULL
 );
 
-CREATE TABLE Administrativo (
-    id_trabajador BIGINT PRIMARY KEY,
-    FOREIGN KEY (id_trabajador) REFERENCES Trabajador(id) ON DELETE CASCADE
+CREATE TABLE disponibilidad_monitores (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    monitor_id BIGINT NOT NULL,
+    dia VARCHAR(15) NOT NULL, 
+    FOREIGN KEY (monitor_id) REFERENCES trabajadores(id) ON DELETE CASCADE
 );
 
-CREATE TABLE Monitor (
-    id_trabajador BIGINT PRIMARY KEY,
-    FOREIGN KEY (id_trabajador) REFERENCES Trabajador(id) ON DELETE CASCADE
-);
 
--- Tabla auxiliar para los múltiples días disponibles de un monitor
-CREATE TABLE Monitor_Disponibilidad (
-    id_monitor BIGINT,
-    dia_semana VARCHAR(15), -- 'Lunes', 'Martes', etc.
-    PRIMARY KEY (id_monitor, dia_semana),
-    FOREIGN KEY (id_monitor) REFERENCES Monitor(id_trabajador) ON DELETE CASCADE
-);
-
-CREATE TABLE Veterinario (
-    id_trabajador BIGINT PRIMARY KEY,
-    numero_colegiado VARCHAR(20) UNIQUE NOT NULL,
-    FOREIGN KEY (id_trabajador) REFERENCES Trabajador(id) ON DELETE CASCADE
-);
-
--- RECINTOS Y ANIMALES
 CREATE TABLE Recinto (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    nombre VARCHAR(50) NOT NULL,
-    ubicacion VARCHAR(100) NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    ubicacion VARCHAR(150) NOT NULL,
     capacidad_maxima INT NOT NULL,
     capacidad_actual INT DEFAULT 0
 );
@@ -51,21 +50,20 @@ CREATE TABLE Animal (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     codigo_registro VARCHAR(15) UNIQUE NOT NULL,
     especie VARCHAR(50) NOT NULL,
-    raza VARCHAR(50),
+    raza VARCHAR(50) DEFAULT NULL,
     nombre VARCHAR(50) NOT NULL,
-    edad INT,
-    estado_salud VARCHAR(30) NOT NULL, -- 'SANO', 'REQUIERE_ATENCION_VETERINARIA'
-    fecha_fallecimiento DATE,
-    id_recinto BIGINT,
-    id_veterinario BIGINT,
+    edad INT NOT NULL,
+    estado_salud VARCHAR(50) NOT NULL, 
+    id_recinto BIGINT DEFAULT NULL,
+    id_veterinario BIGINT DEFAULT NULL, 
+    fecha_fallecimiento DATE DEFAULT NULL,
     FOREIGN KEY (id_recinto) REFERENCES Recinto(id) ON DELETE SET NULL,
-    FOREIGN KEY (id_veterinario) REFERENCES Veterinario(id_trabajador) ON DELETE SET NULL
+    FOREIGN KEY (id_veterinario) REFERENCES trabajadores(id) ON DELETE SET NULL
 );
 
--- HISTORIAL E INGRESOS HOSPITALARIOS
 CREATE TABLE HistorialClinico (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    id_animal BIGINT UNIQUE NOT NULL,
+    id_animal BIGINT NOT NULL,
     FOREIGN KEY (id_animal) REFERENCES Animal(id) ON DELETE CASCADE
 );
 
@@ -73,120 +71,106 @@ CREATE TABLE Ingreso (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     id_historial BIGINT NOT NULL,
     fecha_llegada DATE NOT NULL,
-    fecha_salida DATE,
-    medicacion VARCHAR(255),
+    fecha_salida DATE DEFAULT NULL,
+    medicacion VARCHAR(255) DEFAULT NULL,
     FOREIGN KEY (id_historial) REFERENCES HistorialClinico(id) ON DELETE CASCADE
 );
 
--- ADOPCIONES
+
 CREATE TABLE Adoptante (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    dni VARCHAR(15) UNIQUE NOT NULL,
     nombre VARCHAR(50) NOT NULL,
     apellidos VARCHAR(100) NOT NULL,
-    dni VARCHAR(9) UNIQUE NOT NULL,
-    direccion VARCHAR(255) NOT NULL,
+    direccion VARCHAR(200) NOT NULL,
     fecha_nacimiento DATE NOT NULL,
-    telefono VARCHAR(15) NOT NULL
+    telefono VARCHAR(20) NOT NULL
 );
 
 CREATE TABLE Adopcion (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     fecha_adopcion DATE NOT NULL,
-    activa BOOLEAN DEFAULT TRUE,
+    activa TINYINT(1) DEFAULT 1,
     id_animal BIGINT NOT NULL,
     id_adoptante BIGINT NOT NULL,
     id_administrativo BIGINT NOT NULL,
     FOREIGN KEY (id_animal) REFERENCES Animal(id) ON DELETE CASCADE,
     FOREIGN KEY (id_adoptante) REFERENCES Adoptante(id) ON DELETE CASCADE,
-    FOREIGN KEY (id_administrativo) REFERENCES Administrativo(id_trabajador) ON DELETE CASCADE
+    FOREIGN KEY (id_administrativo) REFERENCES trabajadores(id) ON DELETE CASCADE
 );
 
--- VISITAS Y CENTROS EDUCATIVOS
-CREATE TABLE CentroEducativo (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    codigo_centro VARCHAR(8) UNIQUE NOT NULL,
+
+CREATE TABLE centros_educativos (
+    codigo VARCHAR(8) PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
-    direccion VARCHAR(255) NOT NULL,
-    nombre_profesor VARCHAR(50) NOT NULL,
-    apellidos_profesor VARCHAR(100) NOT NULL,
-    email_profesor VARCHAR(100) NOT NULL
+    direccion VARCHAR(200) NOT NULL,
+    profesor_nombre VARCHAR(50) NOT NULL,
+    profesor_apellidos VARCHAR(100) NOT NULL,
+    profesor_email VARCHAR(100) NOT NULL
 );
 
-CREATE TABLE Visita (
+CREATE TABLE solicitudes_visita (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    codigo_centro VARCHAR(8) NOT NULL,
     numero_estudiantes INT NOT NULL,
-    nivel_educativo VARCHAR(20) NOT NULL, -- 'INFANTIL', 'PRIMARIA', 'SECUNDARIA'
-    estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE', -- 'PENDIENTE', 'FINALIZADA'
-    id_centro BIGINT NOT NULL,
-    id_monitor BIGINT,
-    FOREIGN KEY (id_centro) REFERENCES CentroEducativo(id) ON DELETE CASCADE,
-    FOREIGN KEY (id_monitor) REFERENCES Monitor(id_trabajador) ON DELETE SET NULL
+    nivel_educativo VARCHAR(50) NOT NULL, 
+    estado VARCHAR(20) DEFAULT 'PENDIENTE', 
+    FOREIGN KEY (codigo_centro) REFERENCES centros_educativos(codigo) ON DELETE CASCADE
 );
 
--- Tabla auxiliar para los días preferibles de una solicitud de visita
-CREATE TABLE Visita_DiaPreferible (
-    id_visita BIGINT,
-    dia_semana VARCHAR(15),
-    PRIMARY KEY (id_visita, dia_semana),
-    FOREIGN KEY (id_visita) REFERENCES Visita(id) ON DELETE CASCADE
+CREATE TABLE solicitudes_dias (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    solicitud_id BIGINT NOT NULL,
+    dia VARCHAR(15) NOT NULL,
+    FOREIGN KEY (solicitud_id) REFERENCES solicitudes_visita(id) ON DELETE CASCADE
 );
 
--- ==============================================================================
--- 2. INSERCIÓN DE DATOS DE PRUEBA 
--- ==============================================================================
+CREATE TABLE visitas_asignadas (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    solicitud_id BIGINT NOT NULL,
+    monitor_id BIGINT NOT NULL,
+    dia_asignado VARCHAR(15) NOT NULL,
+    estado VARCHAR(20) DEFAULT 'ACTIVA', 
+    FOREIGN KEY (solicitud_id) REFERENCES solicitudes_visita(id) ON DELETE CASCADE,
+    FOREIGN KEY (monitor_id) REFERENCES trabajadores(id) ON DELETE CASCADE
+);
 
--- Insertar Trabajadores
-INSERT INTO Trabajador (nombre, apellidos, dni, fecha_nacimiento, direccion, fecha_alta, tipo) VALUES 
-('Laura', 'Gómez Pérez', '12345678A', '1990-05-14', 'Calle Cruz Conde, 12, Córdoba', '2023-01-10', 'VETERINARIO'),
-('Carlos', 'Ruiz Ruiz', '87654321B', '1985-11-22', 'Avenida de Libia, 45, Córdoba', '2022-09-15', 'ADMINISTRATIVO'),
-('Elena', 'Martínez Vega', '11223344C', '1995-03-08', 'Calle Foro Romano, 3, Córdoba', '2024-02-01', 'MONITOR'),
-('Marcos', 'López Díaz', '44332211D', '1992-07-30', 'Ronda de los Tejares, 19, Córdoba', '2023-11-12', 'MONITOR');
+INSERT INTO trabajadores (dni, nombre, apellidos, fecha_nacimiento, direccion, categoria, numero_colegiado, fecha_alta) VALUES
+('11111111A', 'Ana', 'García', '1985-05-12', 'Calle Real 1', 'ADMINISTRATIVO', NULL, '2020-01-10'),
+('22222222B', 'Carlos', 'López', '1990-08-22', 'Avenida Sur 2', 'MONITOR', NULL, '2021-03-15'),
+('33333333C', 'Elena', 'Martínez', '1992-11-05', 'Plaza Mayor 3', 'MONITOR', NULL, '2022-06-20'),
+('44444444D', 'David', 'Sánchez', '1982-02-18', 'Calle Norte 4', 'VETERINARIO', 'VET-12345', '2019-09-01');
 
--- Insertar Subtipos de Trabajador
-INSERT INTO Veterinario (id_trabajador, numero_colegiado) VALUES (1, '1414-VET');
-INSERT INTO Administrativo (id_trabajador) VALUES (2);
-INSERT INTO Monitor (id_trabajador) VALUES (3), (4);
+INSERT INTO disponibilidad_monitores (monitor_id, dia) VALUES
+(2, 'LUNES'), (2, 'MARTES'),
+(3, 'MIERCOLES'), (3, 'JUEVES'), (3, 'VIERNES');
 
--- Insertar Disponibilidad de Monitores
-INSERT INTO Monitor_Disponibilidad (id_monitor, dia_semana) VALUES 
-(3, 'Lunes'), (3, 'Miércoles'), (3, 'Viernes'),
-(4, 'Martes'), (4, 'Jueves');
+INSERT INTO Recinto (nombre, ubicacion, capacidad_maxima, capacidad_actual) VALUES
+('Zona Perros A', 'Sector Norte', 20, 2),
+('Zona Gatos B', 'Sector Sur', 30, 1),
+('Hospital Veterinario', 'Edificio Central', 10, 1);
 
--- Insertar Recintos
-INSERT INTO Recinto (nombre, ubicacion, capacidad_maxima, capacidad_actual) VALUES 
-('Zona Perros A', 'Nave Norte', 20, 2),
-('Zona Gatos', 'Nave Sur', 15, 1),
-('Cuarentena', 'Edificio Principal', 5, 1);
+INSERT INTO Animal (codigo_registro, especie, raza, nombre, edad, estado_salud, id_recinto, id_veterinario) VALUES
+('PER-00000000001', 'Perro', 'Labrador', 'Max', 3, 'SANO', 1, NULL),
+('GAT-00000000002', 'Gato', 'Siamés', 'Luna', 2, 'SANO', 2, NULL),
+('PER-00000000003', 'Perro', 'Mestizo', 'Rocky', 5, 'REQUIERE_ATENCION_VETERINARIA', 3, 4);
 
--- Insertar Animales
-INSERT INTO Animal (codigo_registro, especie, raza, nombre, edad, estado_salud, fecha_fallecimiento, id_recinto, id_veterinario) VALUES 
-('REG-2023-000001', 'Perro', 'Podenco Andaluz', 'Kira', 3, 'SANO', NULL, 1, 1),
-('REG-2023-000002', 'Gato', 'Común Europeo', 'Misi', 1, 'REQUIERE_ATENCION_VETERINARIA', NULL, 3, 1),
-('REG-2024-000003', 'Perro', 'Mastín', 'Toby', 5, 'SANO', NULL, 1, 1);
-
--- Insertar Historial e Ingresos
 INSERT INTO HistorialClinico (id_animal) VALUES (1), (2), (3);
 
-INSERT INTO Ingreso (id_historial, fecha_llegada, fecha_salida, medicacion) VALUES 
-(2, '2024-10-15', NULL, 'Amoxicilina 50mg/12h y suero'),
-(1, '2023-05-10', '2023-05-15', 'Desparasitación interna');
+INSERT INTO Ingreso (id_historial, fecha_llegada, fecha_salida, medicacion) VALUES
+(3, '2026-11-01', NULL, 'Antibiótico 50mg/día');
 
--- Insertar Adoptantes y Adopciones
-INSERT INTO Adoptante (nombre, apellidos, dni, direccion, fecha_nacimiento, telefono) VALUES 
-('Ana', 'Sánchez Gil', '99887766E', 'Calle Blanco Belmonte, 8, Córdoba', '1988-12-05', '600123456');
+INSERT INTO Adoptante (dni, nombre, apellidos, direccion, fecha_nacimiento, telefono) VALUES
+('99999999Z', 'Laura', 'Fernández', 'Calle Nueva 10', '1995-07-30', '600123456');
 
-INSERT INTO Adopcion (fecha_adopcion, activa, id_animal, id_adoptante, id_administrativo) VALUES 
-('2024-09-01', TRUE, 3, 1, 2);
+INSERT INTO Adopcion (fecha_adopcion, activa, id_animal, id_adoptante, id_administrativo) VALUES
+('2026-11-10', 1, 1, 1, 1);
 
--- Insertar Centros Educativos y Visitas
-INSERT INTO CentroEducativo (codigo_centro, nombre, direccion, nombre_profesor, apellidos_profesor, email_profesor) VALUES 
-('14001234', 'CEIP López Diéguez', 'Arroyo de San Andrés, 2, Córdoba', 'Marta', 'Fernández', 'marta.fernandez@ceip.es');
+INSERT INTO centros_educativos (codigo, nombre, direccion, profesor_nombre, profesor_apellidos, profesor_email) VALUES
+('CEN-1234', 'CEIP Góngora', 'Calle Colegios 5', 'María', 'Ruiz', 'mruiz@ceip.es');
 
-INSERT INTO Visita (numero_estudiantes, nivel_educativo, estado, id_centro, id_monitor) VALUES 
-(25, 'PRIMARIA', 'PENDIENTE', 1, NULL),
-(20, 'INFANTIL', 'FINALIZADA', 1, 4);
+INSERT INTO solicitudes_visita (codigo_centro, numero_estudiantes, nivel_educativo, estado) VALUES
+('CEN-1234', 25, 'PRIMARIA', 'PENDIENTE');
 
--- Insertar Días Preferibles para las Visitas
-INSERT INTO Visita_DiaPreferible (id_visita, dia_semana) VALUES 
-(1, 'Lunes'), (1, 'Martes'),
-(2, 'Jueves');
+INSERT INTO solicitudes_dias (solicitud_id, dia) VALUES
+(1, 'LUNES'), (1, 'MARTES');

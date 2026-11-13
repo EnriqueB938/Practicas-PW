@@ -29,7 +29,7 @@
 
         <h2>Registrar solicitud de visita</h2>
 
-        <form th:action="@{/visitas/solicitudes/alta}"
+        <form th:action="@{/visitas/solicitudes}"
               th:object="${solicitud}"
               method="post">
 
@@ -40,7 +40,7 @@
                 <option value="">Selecciona un centro</option>
 
                 <option th:each="centro : ${centros}"
-                        th:value="${centro.codigoCentro}"
+                        th:value="${centro.codigo}"
                         th:text="${centro.nombre}">
                 </option>
 

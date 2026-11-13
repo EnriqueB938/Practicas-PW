@@ -1,15 +1,15 @@
 package es.uco.pw.helloworld.model.domain;
-
 import java.util.List;
 
 public class SolicitudVisitaDTO 
 {
     private Long id;
     private String codigoCentro;
-    private String nombreCentro; 
+    private String nombreCentro;
     private Integer numeroEstudiantes;
-    private String nivelEducativo; 
+    private String nivelEducativo;
     private List<String> diasPreferidos;
+    private String estado; 
 
     public SolicitudVisitaDTO() 
     {
@@ -17,13 +17,14 @@ public class SolicitudVisitaDTO
     }
 
     public SolicitudVisitaDTO(Long id, String codigoCentro, String nombreCentro, Integer numeroEstudiantes,
-            String nivelEducativo, List<String> diasPreferidos) {
+            String nivelEducativo, List<String> diasPreferidos, String estado) {
         this.id = id;
         this.codigoCentro = codigoCentro;
         this.nombreCentro = nombreCentro;
         this.numeroEstudiantes = numeroEstudiantes;
         this.nivelEducativo = nivelEducativo;
         this.diasPreferidos = diasPreferidos;
+        this.estado = estado;
     }
 
     public Long getId() {
@@ -73,5 +74,14 @@ public class SolicitudVisitaDTO
     public void setDiasPreferidos(List<String> diasPreferidos) {
         this.diasPreferidos = diasPreferidos;
     }
+
+    public String getEstado() {
+        return estado;
+    }
+
+    public void setEstado(String estado) {
+        this.estado = estado;
+    }
+
 
 }
