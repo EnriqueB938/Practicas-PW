@@ -27,6 +27,7 @@ CREATE TABLE trabajadores (
     direccion VARCHAR(200) NOT NULL,
     categoria VARCHAR(50) NOT NULL, 
     numero_colegiado VARCHAR(50) DEFAULT NULL,
+    password VARCHAR(50) NOT NULL DEFAULT '1234',
     fecha_alta DATE NOT NULL
 );
 
@@ -135,11 +136,11 @@ CREATE TABLE visitas_asignadas (
     FOREIGN KEY (monitor_id) REFERENCES trabajadores(id) ON DELETE CASCADE
 );
 
-INSERT INTO trabajadores (dni, nombre, apellidos, fecha_nacimiento, direccion, categoria, numero_colegiado, fecha_alta) VALUES
-('11111111A', 'Ana', 'García', '1985-05-12', 'Calle Real 1', 'ADMINISTRATIVO', NULL, '2020-01-10'),
-('22222222B', 'Carlos', 'López', '1990-08-22', 'Avenida Sur 2', 'MONITOR', NULL, '2021-03-15'),
-('33333333C', 'Elena', 'Martínez', '1992-11-05', 'Plaza Mayor 3', 'MONITOR', NULL, '2022-06-20'),
-('44444444D', 'David', 'Sánchez', '1982-02-18', 'Calle Norte 4', 'VETERINARIO', 'VET-12345', '2019-09-01');
+INSERT INTO trabajadores (dni, nombre, apellidos, fecha_nacimiento, direccion, categoria, numero_colegiado, password, fecha_alta) VALUES
+('11111111A', 'Ana', 'García', '1985-05-12', 'Calle Real 1', 'ADMINISTRATIVO', NULL, '1234', '2020-01-10'),
+('22222222B', 'Carlos', 'López', '1990-08-22', 'Avenida Sur 2', 'MONITOR', NULL, '1234', '2021-03-15'),
+('33333333C', 'Elena', 'Martínez', '1992-11-05', 'Plaza Mayor 3', 'MONITOR', NULL, '1234', '2022-06-20'),
+('44444444D', 'David', 'Sánchez', '1982-02-18', 'Calle Norte 4', 'VETERINARIO', 'VET-12345', '1234', '2019-09-01');
 
 INSERT INTO disponibilidad_monitores (monitor_id, dia) VALUES
 (2, 'LUNES'), (2, 'MARTES'),
