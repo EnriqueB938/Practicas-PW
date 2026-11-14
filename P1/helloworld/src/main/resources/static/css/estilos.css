@@ -331,3 +331,86 @@ main.inicio {
     background-color: var(--pico-primary-hover-background);
     text-decoration: none;
 }
+
+/* ---------- 10. Menú con lista, login y portada ---------- */
+
+/* El menú ahora es una lista <ul><li>: que se reparta y salte de línea si no cabe */
+body > nav ul {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+}
+
+body > nav li {
+    padding: 0;
+}
+
+body > nav li a {
+    margin: 0;
+}
+
+/* Página de login: formulario estrecho, centrado y en una columna */
+main:has(form[action$="/login"]) {
+    max-width: 480px;
+    margin: 2rem auto;
+}
+
+form[action$="/login"] {
+    display: block;
+    padding: 1.5rem;
+}
+
+form[action$="/login"] > label {
+    margin-bottom: 0.3rem;
+}
+
+form[action$="/login"] button[type="submit"] {
+    width: 100%;
+}
+
+/* Mensajes de error (role="alert") */
+p[role="alert"] {
+    padding: 0.8rem 1rem;
+    color: #8a1c1c;
+    background-color: #fdecec;
+    border-left: 5px solid #c62828;
+    border-radius: var(--pico-border-radius);
+}
+
+/* Portada: el menú de botones no es la barra de navegación */
+body > nav.menu-principal {
+    position: static;
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+
+.menu-principal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.boton-home {
+    display: inline-block;
+    padding: 0.9rem 1.6rem;
+    color: #ffffff;
+    background-color: var(--pico-primary-background);
+    border-radius: var(--pico-border-radius);
+    font-weight: bold;
+    text-decoration: none;
+}
+
+body > nav .boton-home:hover {
+    color: #ffffff;
+    background-color: var(--pico-primary-hover-background);
+}
+
+body:has(.menu-principal) {
+    text-align: center;
+    padding-top: 3rem;
+}
