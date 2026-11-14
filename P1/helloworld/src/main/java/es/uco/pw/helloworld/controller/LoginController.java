@@ -27,19 +27,28 @@ public class LoginController {
     }
 
     @PostMapping("/login")
-    public String procesarLogin(@RequestParam String dni, @RequestParam String password, HttpSession session) 
+    public String procesarLogin(@RequestParam String dni, @RequestParam String password, @RequestParam(required = false) String seccion, jakarta.servlet.http.HttpSession session) 
     {
         TrabajadorDTO trabajador = trabajadorRepository.validarLogin(dni, password);
-        
         if (trabajador != null) 
         {
-            session.setAttribute("usuarioLogueado", trabajador.getNombre());
-            session.setAttribute("rolActivo", trabajador.getCategoria());
+            session.setAttribute("rol", trabajador.getCategoria());
+            if (seccion != null && !seccion.isEmpty()) 
+            {
+                return "redirect:/" + seccion; 
+            }
             return "redirect:/"; 
         } 
         else 
         {
             return "redirect:/login?error=true";
         }
+    }
+
+    @GetMapping("/logout")
+    public String cerrarSesion(jakarta.servlet.http.HttpSession session) 
+    {
+        session.invalidate();
+        return "redirect:/";
     }
 }
