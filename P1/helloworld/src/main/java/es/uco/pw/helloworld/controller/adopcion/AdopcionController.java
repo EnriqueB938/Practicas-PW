@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.support.SessionStatus;
 import org.springframework.web.servlet.ModelAndView;
 
+import jakarta.servlet.http.HttpSession;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,24 +27,37 @@ public class AdopcionController {
         this.adopcionRepository = adopcionRepository;
     }
 
+    private boolean tienePermiso(HttpSession session) {
+        String rol = (String) session.getAttribute("rol");
+        return "VETERINARIO".equals(rol) || "ADMINISTRATIVO".equals(rol);
+    }
+
     @GetMapping
-    public String mostrarMenuAdopciones() {
+    public String mostrarMenuAdopciones(HttpSession session) {
+        if (!tienePermiso(session)) {
+            return "redirect:/login";
+        }
         return "adopciones/index";
     }
 
     @GetMapping("/alta")
-    public ModelAndView mostrarAlta() {
-        // Corregido al nombre real del archivo HTML
+    public ModelAndView mostrarAlta(HttpSession session) {
+        if (!tienePermiso(session)) {
+            return new ModelAndView("redirect:/login");
+        }
         ModelAndView mav = new ModelAndView("adopciones/alta");
         mav.addObject("adopcion", new AdopcionDTO());
         return mav;
     }
 
     @PostMapping("/alta")
-    public String procesarAltaAdopcion(@ModelAttribute("adopcion") AdopcionDTO adopcion, org.springframework.validation.BindingResult result, SessionStatus sessionStatus) {
+    public String procesarAltaAdopcion(@ModelAttribute("adopcion") AdopcionDTO adopcion, org.springframework.validation.BindingResult result, SessionStatus sessionStatus, HttpSession session) {
+        if (!tienePermiso(session)) {
+            return "redirect:/login";
+        }
         if (result.hasErrors()) {
             System.err.println("=== ERRORES EN EL FORMULARIO DE ADOPCIÓN: " + result.getAllErrors() + " ===");
-            return "adopciones/alta"; // Corregido al nombre real
+            return "adopciones/alta";
         }
 
         boolean success = adopcionRepository.addAdopcion(adopcion);
@@ -54,12 +68,15 @@ public class AdopcionController {
             return "redirect:/adopciones/listado";
         } else {
             System.err.println("=== ERROR AL GUARDAR LA ADOPCIÓN EN MYSQL ===");
-            return "adopciones/alta"; // Corregido al nombre real
+            return "adopciones/alta";
         }
     }
 
     @GetMapping("/listado")
-    public ModelAndView mostrarListadoAdopciones() {
+    public ModelAndView mostrarListadoAdopciones(HttpSession session) {
+        if (!tienePermiso(session)) {
+            return new ModelAndView("redirect:/login");
+        }
         ModelAndView mav = new ModelAndView("adopciones/listado");
         
         List<AdopcionDTO> listaAdopciones = adopcionRepository.findAllAdopciones();
@@ -73,14 +90,20 @@ public class AdopcionController {
     }
 
     @GetMapping("/fallecimiento")
-    public ModelAndView mostrarFallecimiento() {
+    public ModelAndView mostrarFallecimiento(HttpSession session) {
+        if (!tienePermiso(session)) {
+            return new ModelAndView("redirect:/login");
+        }
         ModelAndView mav = new ModelAndView("adopciones/fallecimiento");
         mav.addObject("fallecimiento", new FallecimientoDTO()); 
         return mav;
     }
 
     @PostMapping("/fallecimiento")
-    public String procesarFallecimiento(@ModelAttribute("fallecimiento") FallecimientoDTO fallecimiento, org.springframework.validation.BindingResult result, SessionStatus sessionStatus) {
+    public String procesarFallecimiento(@ModelAttribute("fallecimiento") FallecimientoDTO fallecimiento, org.springframework.validation.BindingResult result, SessionStatus sessionStatus, HttpSession session) {
+        if (!tienePermiso(session)) {
+            return "redirect:/login";
+        }
         if (result.hasErrors()) {
             return "adopciones/fallecimiento";
         }
@@ -98,83 +121,18 @@ public class AdopcionController {
     }
 
     @GetMapping("/persona")
-    public ModelAndView mostrarAdopcionesPersona(@RequestParam(name = "dni", required = false) String dni) {
+    public ModelAndView mostrarAdopcionesPersona(@RequestParam(name = "dni", required = false) String dni, HttpSession session) {
+        if (!tienePermiso(session)) {
+            return new ModelAndView("redirect:/login");
+        }
         ModelAndView mav = new ModelAndView("adopciones/persona");
         List<AdopcionDTO> listaAdopciones = new ArrayList<>();
         
-        // Si hay DNI, busco en la BBDD. Si no hay (acaba de entrar a la web), mando lista vacía
         if (dni != null && !dni.trim().isEmpty()) {
             listaAdopciones = adopcionRepository.findAdopcionesByDni(dni);
         }
         
         mav.addObject("adopciones", listaAdopciones); 
         return mav;
-    }
-
-    public static class AdopcionForm {
-
-        private String dniAdoptante;
-        private String nombre;
-        private String apellidos;
-        private String direccion;
-        private String fechaNacimiento;
-        private String telefono;
-        private String codigoAnimal;
-
-        public String getDniAdoptante() {
-            return dniAdoptante;
-        }
-
-        public void setDniAdoptante(String dniAdoptante) {
-            this.dniAdoptante = dniAdoptante;
-        }
-
-        public String getNombre() {
-            return nombre;
-        }
-
-        public void setNombre(String nombre) {
-            this.nombre = nombre;
-        }
-
-        public String getApellidos() {
-            return apellidos;
-        }
-
-        public void setApellidos(String apellidos) {
-            this.apellidos = apellidos;
-        }
-
-        public String getDireccion() {
-            return direccion;
-        }
-
-        public void setDireccion(String direccion) {
-            this.direccion = direccion;
-        }
-
-        public String getFechaNacimiento() {
-            return fechaNacimiento;
-        }
-
-        public void setFechaNacimiento(String fechaNacimiento) {
-            this.fechaNacimiento = fechaNacimiento;
-        }
-
-        public String getTelefono() {
-            return telefono;
-        }
-
-        public void setTelefono(String telefono) {
-            this.telefono = telefono;
-        }
-
-        public String getCodigoAnimal() {
-            return codigoAnimal;
-        }
-
-        public void setCodigoAnimal(String codigoAnimal) {
-            this.codigoAnimal = codigoAnimal;
-        }
     }
 }

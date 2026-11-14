@@ -1,6 +1,8 @@
 package es.uco.pw.helloworld.repository;
 
 import es.uco.pw.helloworld.model.domain.TrabajadorDTO;
+
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -10,8 +12,8 @@ import java.util.List;
 @Repository
 public class TrabajadorRepository extends AbstractRepository {
 
-    //Constructor base que nos permite conectarnos al JDBCTemplate
-    public TrabajadorRepository(JdbcTemplate jdbcTemplate) {
+    public TrabajadorRepository(JdbcTemplate jdbcTemplate) 
+    {
         super(jdbcTemplate);
     }
 
@@ -90,6 +92,20 @@ public class TrabajadorRepository extends AbstractRepository {
         catch (Exception e) 
         {
             return false;
+        }
+    }
+
+    public TrabajadorDTO validarLogin(String dni, String password) 
+    {
+        String sql = sqlQueries.getProperty("trabajador.login");
+        
+        try 
+        {
+            return jdbcTemplate.queryForObject(sql, new BeanPropertyRowMapper<>(TrabajadorDTO.class), dni, password);
+        } 
+        catch (EmptyResultDataAccessException e) 
+        {
+            return null; 
         }
     }
 }
