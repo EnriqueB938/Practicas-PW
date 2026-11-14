@@ -1,12 +1,13 @@
-
 <!DOCTYPE html>
 <html data-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <link rel="stylesheet" th:href="@{/css/pico.classless.min.css}">
     <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
     <title>Asignar monitores</title>
 </head>
 
@@ -18,11 +19,31 @@
     </header>
 
     <nav>
-        <a th:href="@{/}">Inicio</a>
-        <a th:href="@{/trabajadores}">Trabajadores</a>
-        <a th:href="@{/animales}">Animales</a>
-        <a th:href="@{/adopciones}">Adopciones</a>
-        <a th:href="@{/visitas}">Visitas</a>
+        <ul>
+            <li>
+                <a th:href="@{/}">Inicio</a>
+            </li>
+
+            <li th:if="${session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/trabajadores}">Trabajadores</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/animales}">Animales</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/adopciones}">Adopciones</a>
+            </li>
+
+            <li th:if="${session.rol == 'MONITOR' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/visitas}">Visitas</a>
+            </li>
+
+            <li th:if="${session.rol != null}">
+                <a th:href="@{/logout}">Cerrar sesión</a>
+            </li>
+        </ul>
     </nav>
 
     <main>
@@ -61,11 +82,18 @@
 
         <h2>Asignar monitor a una solicitud</h2>
 
-        <div th:if="${param.exito}" style="color: green; margin-bottom: 1rem;">
+        <div th:if="${param.exito}"
+             style="color: green; margin-bottom: 1rem;">
+
             Monitor asignado correctamente siguiendo el orden cronológico de preferencias.
+
         </div>
-        <div th:if="${param.error != null && param.error[0] == 'sin_monitores'}" style="color: red; margin-bottom: 1rem;">
+
+        <div th:if="${param.error != null && param.error[0] == 'sin_monitores'}"
+             style="color: red; margin-bottom: 1rem;">
+
             No hay monitores disponibles para ninguno de los días preferidos por el centro.
+
         </div>
 
         <form th:action="@{/visitas/asignar}" method="post">

@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
-<html data-theme="light" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<html data-theme="light" lang="es" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -51,7 +52,9 @@
 
 <body>
 
-    <img th:src="@{/images/UCO.jpg}" alt="Logo UCO" class="imagen-centrada" />
+    <img th:src="@{/images/UCO.jpg}"
+         alt="Logo UCO"
+         class="imagen-centrada" />
 
     <h2>Bienvenido al refugio de animales</h2>
 
@@ -59,20 +62,40 @@
 
     <nav class="menu-principal">
 
-        <a class="boton-home" th:href="@{/animales}">
+        <a class="boton-home"
+           th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}"
+           th:href="@{/animales}">
             Animales
         </a>
 
-        <a class="boton-home" th:href="@{/adopciones}">
+        <a class="boton-home"
+           th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}"
+           th:href="@{/adopciones}">
             Adopciones
         </a>
 
-        <a class="boton-home" th:href="@{/trabajadores}">
+        <a class="boton-home"
+           th:if="${session.rol == 'ADMINISTRATIVO'}"
+           th:href="@{/trabajadores}">
             Trabajadores
         </a>
 
-        <a class="boton-home" th:href="@{/visitas}">
+        <a class="boton-home"
+           th:if="${session.rol == 'MONITOR' or session.rol == 'ADMINISTRATIVO'}"
+           th:href="@{/visitas}">
             Visitas
+        </a>
+
+        <a class="boton-home"
+           th:if="${session.rol == null}"
+           th:href="@{/login}">
+            Iniciar sesión
+        </a>
+
+        <a class="boton-home"
+           th:if="${session.rol != null}"
+           th:href="@{/logout}">
+            Cerrar sesión
         </a>
 
     </nav>

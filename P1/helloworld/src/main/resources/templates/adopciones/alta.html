@@ -1,12 +1,13 @@
-
 <!DOCTYPE html>
 <html data-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <link rel="stylesheet" th:href="@{/css/pico.classless.min.css}">
     <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
     <title>Registrar adopción</title>
 </head>
 
@@ -18,11 +19,31 @@
     </header>
 
     <nav>
-        <a th:href="@{/}">Inicio</a>
-        <a th:href="@{/trabajadores}">Trabajadores</a>
-        <a th:href="@{/animales}">Animales</a>
-        <a th:href="@{/adopciones}">Adopciones</a>
-        <a th:href="@{/visitas}">Visitas</a>
+        <ul>
+            <li>
+                <a th:href="@{/}">Inicio</a>
+            </li>
+
+            <li th:if="${session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/trabajadores}">Trabajadores</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/animales}">Animales</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/adopciones}">Adopciones</a>
+            </li>
+
+            <li th:if="${session.rol == 'MONITOR' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/visitas}">Visitas</a>
+            </li>
+
+            <li th:if="${session.rol != null}">
+                <a th:href="@{/logout}">Cerrar sesión</a>
+            </li>
+        </ul>
     </nav>
 
     <main>
@@ -41,35 +62,45 @@
             <h3>Datos del adoptante</h3>
 
             <label for="dniAdoptante">DNI:</label>
-            <input type="text" id="dniAdoptante"
-                   th:field="*{dniAdoptante}" required>
+            <input type="text"
+                   id="dniAdoptante"
+                   th:field="*{dniAdoptante}"
+                   required>
 
             <label for="nombre">Nombre:</label>
-            <input type="text" id="nombre"
+            <input type="text"
+                   id="nombre"
                    th:field="*{nombre}">
 
             <label for="apellidos">Apellidos:</label>
-            <input type="text" id="apellidos"
+            <input type="text"
+                   id="apellidos"
                    th:field="*{apellidos}">
 
             <label for="direccion">Dirección:</label>
-            <input type="text" id="direccion"
+            <input type="text"
+                   id="direccion"
                    th:field="*{direccion}">
 
             <label for="fechaNacimiento">Fecha de nacimiento:</label>
-            <input type="date" id="fechaNacimiento"
+            <input type="date"
+                   id="fechaNacimiento"
                    th:field="*{fechaNacimiento}">
 
             <label for="telefono">Teléfono:</label>
-            <input type="tel" id="telefono"
+            <input type="tel"
+                   id="telefono"
                    th:field="*{telefono}">
 
             <h3>Datos de la adopción</h3>
 
             <label for="codigoAnimal">Código de registro del animal:</label>
-            <input type="text" id="codigoAnimal"
+            <input type="text"
+                   id="codigoAnimal"
                    th:field="*{codigoAnimal}"
-                   minlength="15" maxlength="15" required>
+                   minlength="15"
+                   maxlength="15"
+                   required>
 
             <button type="submit">Registrar adopción</button>
 

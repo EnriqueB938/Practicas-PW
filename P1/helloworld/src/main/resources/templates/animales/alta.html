@@ -1,12 +1,13 @@
-
 <!DOCTYPE html>
 <html data-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <link rel="stylesheet" th:href="@{/css/pico.classless.min.css}">
     <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
     <title>Registrar animal</title>
 </head>
 
@@ -18,11 +19,31 @@
     </header>
 
     <nav>
-        <a th:href="@{/}">Inicio</a>
-        <a th:href="@{/trabajadores}">Trabajadores</a>
-        <a th:href="@{/animales}">Animales</a>
-        <a th:href="@{/adopciones}">Adopciones</a>
-        <a th:href="@{/visitas}">Visitas</a>
+        <ul>
+            <li>
+                <a th:href="@{/}">Inicio</a>
+            </li>
+
+            <li th:if="${session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/trabajadores}">Trabajadores</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/animales}">Animales</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/adopciones}">Adopciones</a>
+            </li>
+
+            <li th:if="${session.rol == 'MONITOR' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/visitas}">Visitas</a>
+            </li>
+
+            <li th:if="${session.rol != null}">
+                <a th:href="@{/logout}">Cerrar sesión</a>
+            </li>
+        </ul>
     </nav>
 
     <main>
@@ -34,39 +55,57 @@
               method="post">
 
             <label for="codigoRegistro">Código de registro:</label>
-            <input type="text" id="codigoRegistro"
+            <input type="text"
+                   id="codigoRegistro"
                    th:field="*{codigoRegistro}"
-                   minlength="15" maxlength="15" required>
+                   minlength="15"
+                   maxlength="15"
+                   required>
 
             <label for="especie">Especie:</label>
-            <input type="text" id="especie"
-                   th:field="*{especie}" required>
+            <input type="text"
+                   id="especie"
+                   th:field="*{especie}"
+                   required>
 
             <label for="raza">Raza:</label>
-            <input type="text" id="raza"
+            <input type="text"
+                   id="raza"
                    th:field="*{raza}">
 
             <label for="nombre">Nombre:</label>
-            <input type="text" id="nombre"
-                   th:field="*{nombre}" required>
+            <input type="text"
+                   id="nombre"
+                   th:field="*{nombre}"
+                   required>
 
             <label for="edad">Edad:</label>
-            <input type="number" id="edad"
-                   th:field="*{edad}" min="0" required>
+            <input type="number"
+                   id="edad"
+                   th:field="*{edad}"
+                   min="0"
+                   required>
 
             <label for="estadoSalud">Estado de salud:</label>
 
-            <select id="estadoSalud" th:field="*{estadoSalud}" required>
+            <select id="estadoSalud"
+                    th:field="*{estadoSalud}"
+                    required>
+
                 <option value="">Selecciona el estado</option>
                 <option value="SANO">Sano</option>
                 <option value="REQUIERE_ATENCION_VETERINARIA">
                     Requiere atención veterinaria
                 </option>
+
             </select>
 
             <label for="recintoId">Ubicación:</label>
 
-            <select id="recintoId" name="recintoId" required>
+            <select id="recintoId"
+                    name="recintoId"
+                    required>
+
                 <option value="">Selecciona ubicación</option>
 
                 <option th:each="recinto : ${recintos}"
@@ -75,6 +114,7 @@
                 </option>
 
                 <option value="HOSPITAL">Hospital</option>
+
             </select>
 
             <button type="submit">Registrar animal</button>

@@ -5,8 +5,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <link rel="stylesheet" th:href="@{/css/pico.classless.min.css}">
     <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
     <title>Gestión de trabajadores</title>
 </head>
 
@@ -17,11 +19,31 @@
     </header>
 
     <nav>
-        <a th:href="@{/}">Inicio</a>
-        <a th:href="@{/trabajadores}">Trabajadores</a>
-        <a th:href="@{/animales}">Animales</a>
-        <a th:href="@{/adopciones}">Adopciones</a>
-        <a th:href="@{/visitas}">Visitas escolares</a>
+        <ul>
+            <li>
+                <a th:href="@{/}">Inicio</a>
+            </li>
+
+            <li th:if="${session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/trabajadores}">Trabajadores</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/animales}">Animales</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/adopciones}">Adopciones</a>
+            </li>
+
+            <li th:if="${session.rol == 'MONITOR' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/visitas}">Visitas escolares</a>
+            </li>
+
+            <li th:if="${session.rol != null}">
+                <a th:href="@{/logout}">Cerrar sesión</a>
+            </li>
+        </ul>
     </nav>
 
     <main>
@@ -29,29 +51,31 @@
         <h2>¿Qué quieres hacer?</h2>
 
         <ul>
-            <li>
+
+            <li th:if="${session.rol == 'ADMINISTRATIVO'}">
                 <a th:href="@{/trabajadores/alta}">
                     Registrar trabajador
                 </a>
             </li>
 
-            <li>
+            <li th:if="${session.rol == 'ADMINISTRATIVO'}">
                 <a th:href="@{/trabajadores/disponibilidad}">
                     Asignar disponibilidad a monitores
                 </a>
             </li>
 
-            <li>
+            <li th:if="${session.rol == 'ADMINISTRATIVO'}">
                 <a th:href="@{/trabajadores/listado}">
                     Consultar trabajadores
                 </a>
             </li>
 
-            <li>
+            <li th:if="${session.rol == 'ADMINISTRATIVO'}">
                 <a th:href="@{/trabajadores/monitores-dia}">
                     Consultar monitores por día
                 </a>
             </li>
+
         </ul>
 
         <a th:href="@{/}">Volver al inicio</a>

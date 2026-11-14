@@ -1,12 +1,13 @@
-
 <!DOCTYPE html>
 <html data-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <link rel="stylesheet" th:href="@{/css/pico.classless.min.css}">
     <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
     <title>Animales por veterinario</title>
 </head>
 
@@ -18,11 +19,31 @@
     </header>
 
     <nav>
-        <a th:href="@{/}">Inicio</a>
-        <a th:href="@{/trabajadores}">Trabajadores</a>
-        <a th:href="@{/animales}">Animales</a>
-        <a th:href="@{/adopciones}">Adopciones</a>
-        <a th:href="@{/visitas}">Visitas</a>
+        <ul>
+            <li>
+                <a th:href="@{/}">Inicio</a>
+            </li>
+
+            <li th:if="${session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/trabajadores}">Trabajadores</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/animales}">Animales</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/adopciones}">Adopciones</a>
+            </li>
+
+            <li th:if="${session.rol == 'MONITOR' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/visitas}">Visitas</a>
+            </li>
+
+            <li th:if="${session.rol != null}">
+                <a th:href="@{/logout}">Cerrar sesión</a>
+            </li>
+        </ul>
     </nav>
 
     <main>
@@ -34,12 +55,14 @@
             <label for="veterinarioId">Veterinario:</label>
 
             <select id="veterinarioId" name="veterinarioId" required>
+
                 <option value="">Selecciona un veterinario</option>
 
                 <option th:each="veterinario : ${veterinarios}"
                         th:value="${veterinario.id}"
                         th:text="${veterinario.nombre + ' ' + veterinario.apellidos}">
                 </option>
+
             </select>
 
             <button type="submit">Consultar animales</button>
@@ -63,13 +86,11 @@
             <tbody>
 
                 <tr th:each="animal : ${animalesVeterinario}">
-
                     <td th:text="${animal.codigoRegistro}"></td>
                     <td th:text="${animal.nombre}"></td>
                     <td th:text="${animal.especie}"></td>
                     <td th:text="${animal.estadoSalud}"></td>
                     <td th:text="${animal.medicacion}"></td>
-
                 </tr>
 
                 <tr th:if="${#lists.isEmpty(animalesVeterinario)}">
