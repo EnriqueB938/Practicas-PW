@@ -54,48 +54,32 @@
 
     <img th:src="@{/images/UCO.jpg}"
          alt="Logo UCO"
-         class="imagen-centrada" />
+         class="imagen-centrada">
 
     <h2>Bienvenido al refugio de animales</h2>
 
-    <p>Selecciona la sección que deseas gestionar:</p>
+    <p>Selecciona la sección a la que deseas acceder:</p>
 
     <nav class="menu-principal">
 
         <a class="boton-home"
-           th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}"
-           th:href="@{/animales}">
+           th:href="@{/login(seccion='animales')}">
             Animales
         </a>
 
         <a class="boton-home"
-           th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}"
-           th:href="@{/adopciones}">
+           th:href="@{/login(seccion='adopciones')}">
             Adopciones
         </a>
 
         <a class="boton-home"
-           th:if="${session.rol == 'ADMINISTRATIVO'}"
-           th:href="@{/trabajadores}">
+           th:href="@{/login(seccion='trabajadores')}">
             Trabajadores
         </a>
 
         <a class="boton-home"
-           th:if="${session.rol == 'MONITOR' or session.rol == 'ADMINISTRATIVO'}"
-           th:href="@{/visitas}">
+           th:href="@{/login(seccion='visitas')}">
             Visitas
-        </a>
-
-        <a class="boton-home"
-           th:if="${session.rol == null}"
-           th:href="@{/login}">
-            Iniciar sesión
-        </a>
-
-        <a class="boton-home"
-           th:if="${session.rol != null}"
-           th:href="@{/logout}">
-            Cerrar sesión
         </a>
 
     </nav>
