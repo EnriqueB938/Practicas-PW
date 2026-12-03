@@ -1,0 +1,111 @@
+package es.uco.pw.helloworld.repository;
+
+import es.uco.pw.helloworld.model.domain.TrabajadorDTO;
+
+import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+
+@Repository
+public class TrabajadorRepository extends AbstractRepository {
+
+    public TrabajadorRepository(JdbcTemplate jdbcTemplate) 
+    {
+        super(jdbcTemplate);
+    }
+
+    public boolean guardarTrabajador(TrabajadorDTO t) 
+    {
+        String sql = sqlQueries.getProperty("trabajador.insert");
+        int rows = jdbcTemplate.update(sql, 
+            t.getDni(), t.getNombre(), t.getApellidos(), t.getFechaNacimiento(), 
+            t.getDireccion(), t.getCategoria(), t.getNumeroColegiado());
+        return rows > 0;
+    }
+
+    public List<TrabajadorDTO> obtenerTodos() 
+    {
+        String sql = sqlQueries.getProperty("trabajador.findAll");
+        return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(TrabajadorDTO.class));
+    }
+
+    public List<TrabajadorDTO> obtenerPorCategoria(String categoria) 
+    {
+        String sql = sqlQueries.getProperty("trabajador.findByCategoria");
+        return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(TrabajadorDTO.class), categoria);
+    }
+
+    public List<TrabajadorDTO> obtenerMonitores() 
+    {
+        String sql = sqlQueries.getProperty("trabajador.findMonitores");
+        return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(TrabajadorDTO.class));
+    }
+
+    public List<TrabajadorDTO> obtenerMonitoresPorDia(String dia) 
+    {
+        String sql = sqlQueries.getProperty("trabajador.findMonitoresByDia");
+        return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(TrabajadorDTO.class), dia);
+    }
+
+    public boolean existeTrabajador(String dni) 
+    {
+        String sql = sqlQueries.getProperty("trabajador.countByDni");
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, dni);
+        return count != null && count > 0;
+    }
+
+    public int contarDiasCubiertos() 
+    {
+        String sql = sqlQueries.getProperty("disponibilidad.countDiasDistintos");
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class);
+        return count != null ? count : 0;
+    }
+
+    public boolean estaDiaOcupado(String dia) 
+    {
+        String sql = sqlQueries.getProperty("disponibilidad.isDiaOcupado");
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, dia);
+        return count != null && count > 0;
+    }
+
+    @Transactional
+    public boolean guardarDisponibilidad(Long monitorId, List<String> dias) 
+    {
+        try 
+        {
+            String sqlDelete = sqlQueries.getProperty("disponibilidad.deleteByMonitor");
+            jdbcTemplate.update(sqlDelete, monitorId);
+            
+            if (dias != null && !dias.isEmpty()) 
+            {
+                String sqlInsert = sqlQueries.getProperty("disponibilidad.insert");
+                for (String dia : dias) 
+                {
+                    jdbcTemplate.update(sqlInsert, monitorId, dia);
+                }
+            }
+            return true;
+        } 
+        catch (Exception e) 
+        {
+            return false;
+        }
+    }
+
+    public TrabajadorDTO validarLogin(String dni, String password) 
+    {
+        String sql = sqlQueries.getProperty("trabajador.login");
+        
+        try 
+        {
+            return jdbcTemplate.queryForObject(sql, new BeanPropertyRowMapper<>(TrabajadorDTO.class), dni, password);
+        } 
+        catch (EmptyResultDataAccessException e) 
+        {
+            return null; 
+        }
+    }
+}

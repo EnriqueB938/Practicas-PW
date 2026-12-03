@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/pico.classless.min.css}">
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <title>Recintos del refugio</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Refugio de animales</h1>
+        <p>Consulta de recintos</p>
+    </header>
+
+    <nav>
+        <ul>
+            <li>
+                <a th:href="@{/}">Inicio</a>
+            </li>
+
+            <li th:if="${session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/trabajadores}">Trabajadores</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/animales}">Animales</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/adopciones}">Adopciones</a>
+            </li>
+
+            <li th:if="${session.rol == 'MONITOR' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/visitas}">Visitas</a>
+            </li>
+
+            <li th:if="${session.rol != null}">
+                <a th:href="@{/logout}">Cerrar sesión</a>
+            </li>
+        </ul>
+    </nav>
+
+    <main>
+
+        <h2>Recintos disponibles</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Ubicación</th>
+                    <th>Capacidad máxima</th>
+                    <th>Animales alojados</th>
+                    <th>Detalle</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="recinto : ${recintos}">
+
+                    <td th:text="${recinto.nombre}"></td>
+                    <td th:text="${recinto.ubicacion}"></td>
+                    <td th:text="${recinto.capacidadMaxima}"></td>
+                    <td th:text="${recinto.capacidadActual}"></td>
+
+                    <td>
+                        <a th:href="@{/animales/recintos/{id}(id=${recinto.id})}">
+                            Consultar animales
+                        </a>
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(recintos)}">
+                    <td colspan="5">No hay recintos para mostrar.</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <p>
+            Los animales que se encuentran en el hospital
+            no se incluyen en estos listados.
+        </p>
+
+        <p>
+            <a th:href="@{/animales}">Volver a animales</a>
+        </p>
+
+    </main>
+
+</body>
+</html>

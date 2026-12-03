@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/pico.classless.min.css}">
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <title>Finalizar visitas</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Refugio de animales</h1>
+        <p>Finalización de visitas escolares</p>
+    </header>
+
+    <nav>
+        <ul>
+            <li>
+                <a th:href="@{/}">Inicio</a>
+            </li>
+
+            <li th:if="${session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/trabajadores}">Trabajadores</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/animales}">Animales</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/adopciones}">Adopciones</a>
+            </li>
+
+            <li th:if="${session.rol == 'MONITOR' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/visitas}">Visitas</a>
+            </li>
+
+            <li th:if="${session.rol != null}">
+                <a th:href="@{/logout}">Cerrar sesión</a>
+            </li>
+        </ul>
+    </nav>
+
+    <main>
+
+        <h2>Visitas asignadas</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Centro educativo</th>
+                    <th>Día</th>
+                    <th>Monitor</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="solicitud : ${solicitudesAsignadas}">
+
+                    <td th:text="${solicitud.nombreCentro}"></td>
+                    <td th:text="${solicitud.diaAsignado}"></td>
+                    <td th:text="${solicitud.nombreMonitor}"></td>
+                    <td th:text="${solicitud.estado}"></td>
+
+                    <td>
+
+                        <form th:action="@{/visitas/finalizar}" method="post">
+
+                            <input type="hidden"
+                                   name="solicitudId"
+                                   th:value="${solicitud.id}">
+
+                            <button type="submit">
+                                Marcar como finalizada
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(solicitudesAsignadas)}">
+                    <td colspan="5">No hay visitas asignadas.</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <p>
+            <a th:href="@{/visitas}">Volver a visitas</a>
+        </p>
+
+    </main>
+
+</body>
+</html>

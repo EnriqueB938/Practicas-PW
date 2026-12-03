@@ -1,0 +1,416 @@
+/* Se usa el mismo selector que Pico para que nuestras
+   variables tengan la misma prioridad y ganen por cascada */
+:root:not([data-theme="dark"]),
+[data-theme="light"] {
+
+    /* Color principal: azul UCO (enlaces, botones, bordes activos) */
+    --pico-primary: #003366;
+    --pico-primary-background: #003366;
+    --pico-primary-border: #003366;
+    --pico-primary-underline: rgba(0, 51, 102, 0.5);
+
+    /* Al pasar el ratón: azul más claro */
+    --pico-primary-hover: #00509e;
+    --pico-primary-hover-background: #00509e;
+    --pico-primary-hover-border: #00509e;
+    --pico-primary-hover-underline: #00509e;
+
+    /* Sombra al seleccionar un campo del formulario */
+    --pico-primary-focus: rgba(0, 51, 102, 0.25);
+
+    /* Texto sobre fondo azul (por ejemplo, en botones) */
+    --pico-primary-inverse: #ffffff;
+
+    /* Color de los títulos */
+    --pico-h1-color: #003366;
+    --pico-h2-color: #003366;
+    --pico-h3-color: #00509e;
+
+    /* Tipografía */
+    --pico-font-family: Arial, Helvetica, sans-serif;
+    --pico-line-height: 1.5;
+    --pico-font-weight: 400;
+}
+
+/* ---------- 2. Cabecera ---------- */
+body > header {
+    max-width: none;              /* Pico la limita a un ancho; así ocupa toda la pantalla */
+    padding: 1.5rem 1rem;
+    background-color: var(--pico-primary-background);   /* azul UCO */
+    text-align: center;
+}
+
+body > header h1 {
+    margin: 0;
+    color: #ffffff;               /* título en blanco sobre el azul */
+    font-size: 2rem;
+    letter-spacing: 0.5px;
+}
+
+body > header p {
+    margin: 0.3rem 0 0 0;
+    color: #cfe0f1;               /* subtítulo en azul muy claro */
+}
+
+/* ---------- 3. Menú de navegación ---------- */
+body > nav {
+    position: sticky;             /* se queda pegado arriba al hacer scroll */
+    top: 0;
+    z-index: 10;                  /* por encima del resto del contenido */
+    justify-content: center;
+    flex-wrap: wrap;              /* si no cabe, pasa a otra línea */
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    background-color: #ffffff;
+    border-bottom: 1px solid #d0d7e2;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+body > nav a {
+    padding: 0.5rem 1rem;
+    border-radius: var(--pico-border-radius);
+    font-weight: bold;
+    text-decoration: none;        /* sin subrayado */
+}
+
+body > nav a:hover {
+    background-color: #e6eef7;    /* fondo azul clarito al pasar el ratón */
+    text-decoration: none;
+}
+
+/* Móvil: cabecera y menú más compactos */
+@media (max-width: 576px) {
+    body > header h1 {
+        font-size: 1.5rem;
+    }
+
+    body > nav {
+        gap: 0.2rem;
+        padding: 0.4rem;
+    }
+
+    body > nav a {
+        padding: 0.4rem 0.7rem;
+        font-size: 0.9rem;
+    }
+}
+
+/* ---------- 4. Páginas índice: opciones como tarjetas ---------- */
+main ul {
+    display: grid;                                              /* rejilla */
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); /* tantas columnas como quepan */
+    gap: 1rem;                                                  /* espacio entre tarjetas */
+    padding: 0;
+    margin: 1.5rem 0;
+}
+
+main ul li {
+    list-style: none;             /* quita los puntos de la lista */
+    margin: 0;
+}
+
+main ul li a {
+    display: flex;
+    align-items: center;          /* texto centrado verticalmente */
+    height: 100%;                 /* todas las tarjetas de una fila igual de altas */
+    padding: 1.2rem;
+    background-color: #f4f6f9;
+    border: 1px solid #d0d7e2;
+    border-left: 5px solid var(--pico-primary);   /* franja azul a la izquierda */
+    border-radius: var(--pico-border-radius);
+    font-weight: bold;
+    text-decoration: none;
+    transition: background-color 0.2s, border-color 0.2s;   /* cambio suave al pasar el ratón */
+}
+
+main ul li a:hover {
+    background-color: #e6eef7;
+    border-left-color: #00509e;
+    text-decoration: none;
+}
+
+/* ---------- 5. Formularios de registro (POST) ---------- */
+/* Rejilla de dos columnas: etiqueta a la izquierda, campo a la derecha */
+form[method="post"] {
+    display: grid;
+    grid-template-columns: 220px 1fr;   /* los campos no pasan de 500px */
+    gap: 0 1.5rem;
+    align-items: center;
+    padding: 2rem;
+    margin: 1.5rem 0;
+    background-color: #f4f6f9;
+    border: 1px solid #d0d7e2;
+    border-radius: var(--pico-border-radius);
+}
+
+form label {
+    font-weight: bold;
+    color: #003366;
+}
+
+form[method="post"] > label {
+    margin-bottom: var(--pico-spacing);   /* alineada con el campo de al lado */
+}
+
+
+/* Subtítulos, textos y botón ocupan las dos columnas */
+form[method="post"] > h3,
+form[method="post"] > p,
+form[method="post"] > button {
+    grid-column: 1 / -1;
+}
+
+form[method="post"] > h3 {
+    margin: 1rem 0 0.5rem 0;
+    padding-top: 1rem;
+    border-top: 1px solid #d0d7e2;
+}
+
+/* Casillas (días de la semana): en la columna de los campos */
+form[method="post"] > label:has(input[type="checkbox"]) {
+    grid-column: 2;
+    margin-bottom: 0.5rem;
+    font-weight: normal;
+    color: inherit;
+}
+
+form button[type="submit"] {
+    justify-self: start;
+    width: auto;
+    padding: 0.7rem 2rem;
+    margin-top: 0.5rem;
+    margin-bottom: 0;
+    font-weight: bold;
+}
+
+/* Formularios dentro de una tabla (p. ej. "Marcar como finalizada"):
+   solo el botón, sin caja */
+td form[method="post"] {
+    display: block;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+    background: none;
+    border: none;
+}
+
+td form button[type="submit"] {
+    margin: 0;
+    padding: 0.4rem 1rem;
+    font-size: 0.9rem;
+}
+
+/* Móvil: una sola columna (etiqueta encima del campo) */
+@media (max-width: 768px) {
+    form[method="post"] {
+        grid-template-columns: 1fr;
+        padding: 1.2rem;
+    }
+
+    form[method="post"] > label {
+        margin-bottom: 0.3rem;
+    }
+
+    form[method="post"] > label:has(input[type="checkbox"]) {
+        grid-column: 1;
+    }
+}
+
+/* ---------- 6. Formularios de filtro (GET): en una línea ---------- */
+form[method="get"] {
+    display: flex;
+    flex-wrap: wrap;                        /* si no cabe, baja a otra línea */
+    align-items: flex-end;                  /* campo y botón alineados abajo */
+    gap: 0.5rem 1rem;
+    padding: 1rem;
+    margin: 1.5rem 0;
+    background-color: #f4f6f9;
+    border-radius: var(--pico-border-radius);
+}
+
+form[method="get"] label {
+    width: 100%;                            /* la etiqueta ocupa su propia línea arriba */
+    margin: 0;
+}
+
+form[method="get"] input,
+form[method="get"] select {
+    flex: 1;
+    min-width: 200px;
+    max-width: 350px;
+    margin: 0;
+}
+
+form[method="get"] button[type="submit"] {
+    margin: 0;
+}
+
+/* ---------- 7. Tablas ---------- */
+table {
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #d0d7e2;                 /* marco alrededor de la tabla */
+    border-radius: var(--pico-border-radius);  /* esquinas redondeadas */
+    overflow: hidden;                          /* para que se vean las esquinas redondeadas */
+}
+
+thead th {
+    background-color: var(--pico-primary-background);  /* cabecera azul UCO */
+    color: #ffffff;
+    border-bottom: none;
+}
+
+tbody tr:nth-child(even) td {
+    background-color: #f4f6f9;                 /* filas pares en gris clarito */
+}
+
+tbody tr:hover td {
+    background-color: #e6eef7;                 /* fila resaltada al pasar el ratón */
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Fila "No hay ... para mostrar" */
+td[colspan] {
+    text-align: center;
+    font-style: italic;
+    color: #6b7280;
+}
+
+/* Móvil: tablas compactas y, si aun así no caben, con scroll horizontal */
+@media (max-width: 768px) {
+    table {
+        display: block;
+        width: max-content;           /* la caja se ajusta a la tabla */
+        max-width: 100%;              /* pero nunca más ancha que la pantalla */
+        overflow-x: auto;             /* si no cabe, barra de desplazamiento */
+    }
+
+    th,
+    td {
+        padding: 0.5rem 0.6rem;
+        font-size: 0.85rem;
+    }
+}
+
+/* ---------- 8. Página de inicio ---------- */
+main.inicio {
+    text-align: center;
+}
+
+.imagen-centrada {
+    display: block;
+    width: 350px;
+    max-width: 100%;               /* en móvil no se sale de la pantalla */
+    height: auto;
+    margin: 1rem auto 1.5rem auto;
+}
+
+.botones-inicio {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.boton {
+    display: inline-block;
+    padding: 0.9rem 1.8rem;
+    color: #ffffff;
+    background-color: var(--pico-primary-background);
+    border-radius: var(--pico-border-radius);
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.boton:hover {
+    color: #ffffff;
+    background-color: var(--pico-primary-hover-background);
+    text-decoration: none;
+}
+
+/* ---------- 10. Menú con lista, login y portada ---------- */
+
+/* El menú ahora es una lista <ul><li>: que se reparta y salte de línea si no cabe */
+body > nav ul {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+}
+
+body > nav li {
+    padding: 0;
+}
+
+body > nav li a {
+    margin: 0;
+}
+
+/* Página de login: formulario estrecho, centrado y en una columna */
+main:has(form[action$="/login"]) {
+    max-width: 480px;
+    margin: 2rem auto;
+}
+
+form[action$="/login"] {
+    display: block;
+    padding: 1.5rem;
+}
+
+form[action$="/login"] > label {
+    margin-bottom: 0.3rem;
+}
+
+form[action$="/login"] button[type="submit"] {
+    width: 100%;
+}
+
+/* Mensajes de error (role="alert") */
+p[role="alert"] {
+    padding: 0.8rem 1rem;
+    color: #8a1c1c;
+    background-color: #fdecec;
+    border-left: 5px solid #c62828;
+    border-radius: var(--pico-border-radius);
+}
+
+/* Portada: el menú de botones no es la barra de navegación */
+body > nav.menu-principal {
+    position: static;
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+
+.menu-principal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.boton-home {
+    display: inline-block;
+    padding: 0.9rem 1.6rem;
+    color: #ffffff;
+    background-color: var(--pico-primary-background);
+    border-radius: var(--pico-border-radius);
+    font-weight: bold;
+    text-decoration: none;
+}
+
+body > nav .boton-home:hover {
+    color: #ffffff;
+    background-color: var(--pico-primary-hover-background);
+}
+
+body:has(.menu-principal) {
+    text-align: center;
+    padding-top: 3rem;
+}

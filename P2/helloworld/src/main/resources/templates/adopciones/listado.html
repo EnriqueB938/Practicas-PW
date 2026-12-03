@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/pico.classless.min.css}">
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <title>Listado de adopciones</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Refugio de animales</h1>
+        <p>Consulta de adopciones</p>
+    </header>
+
+    <nav>
+        <ul>
+            <li>
+                <a th:href="@{/}">Inicio</a>
+            </li>
+
+            <li th:if="${session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/trabajadores}">Trabajadores</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/animales}">Animales</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/adopciones}">Adopciones</a>
+            </li>
+
+            <li th:if="${session.rol == 'MONITOR' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/visitas}">Visitas</a>
+            </li>
+
+            <li th:if="${session.rol != null}">
+                <a th:href="@{/logout}">Cerrar sesión</a>
+            </li>
+        </ul>
+    </nav>
+
+    <main>
+
+        <h2>Listado de adopciones</h2>
+
+        <form th:action="@{/adopciones/listado}" method="get">
+
+            <label for="anio">Filtrar por año:</label>
+            <input type="number"
+                   id="anio"
+                   name="anio"
+                   min="2000"
+                   max="2100">
+
+            <label for="especie">Filtrar por especie:</label>
+
+            <select id="especie" name="especie">
+                <option value="">Todas las especies</option>
+                <option value="Perro">Perro</option>
+                <option value="Gato">Gato</option>
+                <option value="Otro">Otra</option>
+            </select>
+
+            <button type="submit">Buscar adopciones</button>
+
+        </form>
+
+        <h3>Resultados</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Animal</th>
+                    <th>Especie</th>
+                    <th>DNI del adoptante</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="adopcion : ${adopciones}">
+                    <td th:text="${adopcion.fecha}"></td>
+                    <td th:text="${adopcion.nombreAnimal}"></td>
+                    <td th:text="${adopcion.especie}"></td>
+                    <td th:text="${adopcion.dniAdoptante}"></td>
+                    <td th:text="${adopcion.estado}"></td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(adopciones)}">
+                    <td colspan="5">No hay adopciones que mostrar.</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <p>
+            <a th:href="@{/adopciones}">Volver a adopciones</a>
+        </p>
+
+    </main>
+
+</body>
+</html>

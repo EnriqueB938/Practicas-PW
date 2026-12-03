@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/pico.classless.min.css}">
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <title>Notificar fallecimiento</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Refugio de animales</h1>
+        <p>Finalización de adopciones</p>
+    </header>
+
+    <nav>
+        <ul>
+            <li>
+                <a th:href="@{/}">Inicio</a>
+            </li>
+
+            <li th:if="${session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/trabajadores}">Trabajadores</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/animales}">Animales</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/adopciones}">Adopciones</a>
+            </li>
+
+            <li th:if="${session.rol == 'MONITOR' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/visitas}">Visitas</a>
+            </li>
+
+            <li th:if="${session.rol != null}">
+                <a th:href="@{/logout}">Cerrar sesión</a>
+            </li>
+        </ul>
+    </nav>
+
+    <main>
+
+        <h2>Notificar fallecimiento de un animal</h2>
+
+        <form th:action="@{/adopciones/fallecimiento}"
+              th:object="${fallecimiento}"
+              method="post">
+
+            <label for="codigoAnimal">Código del animal:</label>
+
+            <input type="text"
+                   id="codigoAnimal"
+                   th:field="*{codigoAnimal}"
+                   minlength="15"
+                   maxlength="15"
+                   required>
+
+            <label for="fechaFallecimiento">Fecha de fallecimiento:</label>
+
+            <input type="date"
+                   id="fechaFallecimiento"
+                   th:field="*{fechaFallecimiento}"
+                   required>
+
+            <button type="submit">Registrar fallecimiento</button>
+
+        </form>
+
+        <p>
+            Este proceso finalizará la adopción activa asociada
+            al animal.
+        </p>
+
+        <p>
+            <a th:href="@{/adopciones}">Volver a adopciones</a>
+        </p>
+
+    </main>
+
+</body>
+</html>
