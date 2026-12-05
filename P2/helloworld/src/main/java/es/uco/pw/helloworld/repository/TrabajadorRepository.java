@@ -19,10 +19,29 @@ public class TrabajadorRepository extends AbstractRepository {
 
     public boolean guardarTrabajador(TrabajadorDTO t) 
     {
-        String sql = sqlQueries.getProperty("trabajador.insert");
-        int rows = jdbcTemplate.update(sql, 
-            t.getDni(), t.getNombre(), t.getApellidos(), t.getFechaNacimiento(), 
-            t.getDireccion(), t.getCategoria(), t.getNumeroColegiado());
+        if (t.getCategoria() == null) 
+        {
+            return false;
+        }
+
+        int rows = 0;
+        switch (t.getCategoria().toUpperCase()) 
+        {
+            case "ADMINISTRATIVO":
+                String sqlAdmin = sqlQueries.getProperty("administrativo.insert");
+                rows = jdbcTemplate.update(sqlAdmin, t.getDni(), t.getNombre(), t.getApellidos(), t.getFechaNacimiento(), t.getDireccion());
+                break;
+            case "VETERINARIO":
+                String sqlVet = sqlQueries.getProperty("veterinario.insert");
+                rows = jdbcTemplate.update(sqlVet, t.getDni(), t.getNombre(), t.getApellidos(), t.getFechaNacimiento(), t.getDireccion(), t.getNumeroColegiado());
+                break;
+            case "MONITOR":
+                String sqlMon = sqlQueries.getProperty("monitor.insert");
+                rows = jdbcTemplate.update(sqlMon, t.getDni(), t.getNombre(), t.getApellidos(), t.getFechaNacimiento(), t.getDireccion());
+                break;
+            default:
+                return false;
+        }
         return rows > 0;
     }
 
