@@ -4,6 +4,7 @@ public class AsignacionVisitaDTO
 {
     private Long id;
     private Long solicitudId;
+    private String nombreCentro;
     private Long monitorId;
     private String nombreMonitor;
     private String diaAsignado;
@@ -14,10 +15,11 @@ public class AsignacionVisitaDTO
         
     }
 
-    public AsignacionVisitaDTO(Long id, Long solicitudId, Long monitorId, String nombreMonitor, String diaAsignado,
-            String estado) {
+    public AsignacionVisitaDTO(Long id, Long solicitudId, String nombreCentro, Long monitorId, String nombreMonitor,
+            String diaAsignado, String estado) {
         this.id = id;
         this.solicitudId = solicitudId;
+        this.nombreCentro = nombreCentro;
         this.monitorId = monitorId;
         this.nombreMonitor = nombreMonitor;
         this.diaAsignado = diaAsignado;
@@ -38,6 +40,14 @@ public class AsignacionVisitaDTO
 
     public void setSolicitudId(Long solicitudId) {
         this.solicitudId = solicitudId;
+    }
+
+    public String getNombreCentro() {
+        return nombreCentro;
+    }
+
+    public void setNombreCentro(String nombreCentro) {
+        this.nombreCentro = nombreCentro;
     }
 
     public Long getMonitorId() {
@@ -71,6 +81,8 @@ public class AsignacionVisitaDTO
     public void setEstado(String estado) {
         this.estado = estado;
     }
+
+    
 
 
 }

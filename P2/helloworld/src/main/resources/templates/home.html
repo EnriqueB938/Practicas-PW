@@ -12,47 +12,10 @@
     <title>Refugio de Animales</title>
     <p>Rol trabajador: <span th:text="${session.rol}">Ninguno</span></p>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding-top: 50px;
-        }
-
-        .imagen-centrada {
-            max-width: 450px;
-            height: auto;
-            display: block;
-            margin: 0 auto 30px auto;
-        }
-
-        .menu-principal {
-            margin-top: 40px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 20px;
-        }
-
-        .boton-home {
-            display: inline-block;
-            padding: 15px 25px;
-            background-color: #003366;
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: bold;
-        }
-
-        .boton-home:hover {
-            background-color: #00509e;
-        }
-    </style>
 </head>
 
-<body>
-
+<body class="pagina-home">
+    
     <img th:src="@{/images/UCO.jpg}"
          alt="Logo UCO"
          class="imagen-centrada">

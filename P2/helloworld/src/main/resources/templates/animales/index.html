@@ -57,10 +57,8 @@
                 </a>
             </li>
 
-            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
-                <a th:href="@{/animales/historial}">
-                    Gestionar historial clínico
-                </a>
+            <li th:if="${session.rol == 'VETERINARIO'}">
+                <a th:href="@{/animales/historial}">Gestionar historial clínico</a>
             </li>
 
             <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">

@@ -52,12 +52,13 @@
         <h2>Asignar disponibilidad a un monitor</h2>
 
         <form th:action="@{/trabajadores/disponibilidad}"
+              th:object="${disponibilidad}"
               method="post">
 
             <label for="monitorId">Seleccionar monitor:</label>
 
             <select id="monitorId"
-                    name="monitorId"
+                    th:field="*{monitorId}"
                     required>
 
                 <option value="">Selecciona un monitor</option>
@@ -74,27 +75,27 @@
             <p>Selecciona uno o varios días laborables:</p>
 
             <label>
-                <input type="checkbox" name="dias" value="LUNES">
+                <input type="checkbox" th:field="*{dias}" value="LUNES">
                 Lunes
             </label>
 
             <label>
-                <input type="checkbox" name="dias" value="MARTES">
+                <input type="checkbox" th:field="*{dias}" value="MARTES">
                 Martes
             </label>
 
             <label>
-                <input type="checkbox" name="dias" value="MIERCOLES">
+                <input type="checkbox" th:field="*{dias}" value="MIERCOLES">
                 Miércoles
             </label>
 
             <label>
-                <input type="checkbox" name="dias" value="JUEVES">
+                <input type="checkbox" th:field="*{dias}" value="JUEVES">
                 Jueves
             </label>
 
             <label>
-                <input type="checkbox" name="dias" value="VIERNES">
+                <input type="checkbox" th:field="*{dias}" value="VIERNES">
                 Viernes
             </label>
 
