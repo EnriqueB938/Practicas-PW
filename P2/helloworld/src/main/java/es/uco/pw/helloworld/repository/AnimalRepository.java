@@ -20,19 +20,26 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 
 @Repository
-public class AnimalRepository extends AbstractRepository {
+public class AnimalRepository extends AbstractRepository 
+{
 
-    public AnimalRepository(JdbcTemplate jdbcTemplate) {
+    public AnimalRepository(JdbcTemplate jdbcTemplate) 
+    {
         super(jdbcTemplate);
     }
 
-    public List<AnimalDTO> findAllAnimals() {
-        try {
+    public List<AnimalDTO> findAllAnimals() 
+    {
+        try 
+        {
             String query = sqlQueries.getProperty("select-findAllAnimals");
-            if (query != null) {
-                return jdbcTemplate.query(query, new RowMapper<AnimalDTO>() {
+            if (query != null) 
+            {
+                return jdbcTemplate.query(query, new RowMapper<AnimalDTO>() 
+                {
                     @Override
-                    public AnimalDTO mapRow(ResultSet rs, int rowNumber) throws SQLException {
+                    public AnimalDTO mapRow(ResultSet rs, int rowNumber) throws SQLException 
+                    {
                         AnimalDTO animal = new AnimalDTO();
                         animal.setCodigoRegistro(rs.getString("codigo_registro"));
                         animal.setEspecie(rs.getString("especie"));
@@ -44,7 +51,9 @@ public class AnimalRepository extends AbstractRepository {
                     }
                 });
             }
-        } catch (DataAccessException exception) {
+        } 
+        catch (DataAccessException exception) 
+        {
             System.err.println("=== ERROR AL RECUPERAR ANIMALES DE MYSQL ===");
             exception.printStackTrace();
         }
@@ -52,49 +61,56 @@ public class AnimalRepository extends AbstractRepository {
     }
 
     @Transactional
-    public boolean addAnimal(AnimalDTO animal, String recintoSeleccionado) {
-        try {
+    public boolean addAnimal(AnimalDTO animal, String recintoSeleccionado) 
+    {
+        try 
+        {
             String query = sqlQueries.getProperty("insert-addAnimal");
             String estadoStr = (animal.getEstadoSalud() != null) ? animal.getEstadoSalud() : "SANO";
 
             Long idRecinto = null;
-            if ("HOSPITAL".equals(recintoSeleccionado) || "REQUIERE_ATENCION_VETERINARIA".equals(estadoStr)) {
+            if ("HOSPITAL".equals(recintoSeleccionado) || "REQUIERE_ATENCION_VETERINARIA".equals(estadoStr)) 
+            {
                 idRecinto = jdbcTemplate.queryForObject(sqlQueries.getProperty("select-findHospitalId"), Long.class);
-            } else if (recintoSeleccionado != null && !recintoSeleccionado.isEmpty()) {
+            } 
+            else if (recintoSeleccionado != null && !recintoSeleccionado.isEmpty()) 
+            {
                 idRecinto = Long.parseLong(recintoSeleccionado);
             }
 
-            int result = jdbcTemplate.update(query,
-                    animal.getCodigoRegistro(),
-                    animal.getEspecie(),
-                    animal.getRaza(),
-                    animal.getNombre(),
-                    animal.getEdad(),
-                    estadoStr,
-                    idRecinto);
+            int result = jdbcTemplate.update(query, animal.getCodigoRegistro(), animal.getEspecie(), animal.getRaza(), animal.getNombre(), animal.getEdad(), estadoStr, idRecinto);
 
-            if (result > 0) {
+            if (result > 0) 
+            {
                 jdbcTemplate.update(sqlQueries.getProperty("insert-historialClinico"), animal.getCodigoRegistro());
-                if (idRecinto != null) {
+                if (idRecinto != null) 
+                {
                     jdbcTemplate.update(sqlQueries.getProperty("update-recintoCapacidad"), idRecinto);
                 }
                 return true;
             }
             return false;
-        } catch (Exception exception) {
+        } 
+        catch (Exception exception) 
+        {
             System.err.println("=== ERROR AL INSERTAR ANIMAL ===");
             exception.printStackTrace();
             return false;
         }
     }
     
-    public List<RecintoDTO> findAllRecintos() {
-    try {
+    public List<RecintoDTO> findAllRecintos() 
+    {
+    try 
+    {
         String query = sqlQueries.getProperty("select-findAllRecintos");
-        if (query != null) {
-            return jdbcTemplate.query(query, new RowMapper<RecintoDTO>() {
+        if (query != null) 
+        {
+            return jdbcTemplate.query(query, new RowMapper<RecintoDTO>() 
+            {
                 @Override
-                public RecintoDTO mapRow(ResultSet rs, int rowNumber) throws SQLException {
+                public RecintoDTO mapRow(ResultSet rs, int rowNumber) throws SQLException 
+                {
                     RecintoDTO dto = new RecintoDTO();
                     dto.setId(rs.getLong("id"));
                     dto.setNombre(rs.getString("nombre"));
@@ -105,20 +121,27 @@ public class AnimalRepository extends AbstractRepository {
                 }
             });
         }
-    } catch (DataAccessException exception) {
+    } 
+    catch (DataAccessException exception) 
+    {
         System.err.println("=== ERROR AL RECUPERAR RECINTOS ===");
         exception.printStackTrace();
     }
     return new java.util.ArrayList<>();
 }
 
-public List<AnimalDTO> findAnimalesByRecinto(Long idRecinto) {
-        try {
+    public List<AnimalDTO> findAnimalesByRecinto(Long idRecinto) 
+    {
+        try 
+        {
             String query = sqlQueries.getProperty("select-findAnimalesByRecinto");
-            if (query != null) {
-                return jdbcTemplate.query(query, new RowMapper<AnimalDTO>() {
+            if (query != null) 
+            {
+                return jdbcTemplate.query(query, new RowMapper<AnimalDTO>() 
+                {
                     @Override
-                    public AnimalDTO mapRow(ResultSet rs, int rowNumber) throws SQLException {
+                    public AnimalDTO mapRow(ResultSet rs, int rowNumber) throws SQLException 
+                    {
                         AnimalDTO dto = new AnimalDTO();
                         dto.setCodigoRegistro(rs.getString("codigo_registro"));
                         dto.setEspecie(rs.getString("especie"));
@@ -130,7 +153,9 @@ public List<AnimalDTO> findAnimalesByRecinto(Long idRecinto) {
                     }
                 }, idRecinto); // Pasamos el ID del recinto a la consulta SQL
             }
-        } catch (DataAccessException exception) {
+        } 
+        catch (DataAccessException exception) 
+        {
             System.err.println("=== ERROR AL RECUPERAR ANIMALES POR RECINTO ===");
             exception.printStackTrace();
         }
@@ -386,5 +411,195 @@ public List<AnimalDTO> findAnimalesByRecinto(Long idRecinto) {
             e.printStackTrace();
         }
         return new HistorialClinicoDTO(codigoRegistro, veterinario, ingresos);
+    }
+
+    /**
+     * Busca un animal por su código de registro
+     *
+     * @param codigoRegistro Código único del animal
+     * @return AnimalDTO si existe, o null si no se encuentra
+     */
+    public AnimalDTO findAnimalByCodigo(String codigoRegistro) 
+    {
+        try 
+        {
+            String query = sqlQueries.getProperty("select-findAnimalByCodigo");
+            List<AnimalDTO> lista = jdbcTemplate.query(query, (rs, rowNum) -> 
+            {
+                AnimalDTO animal = new AnimalDTO();
+                animal.setCodigoRegistro(rs.getString("codigo_registro"));
+                animal.setEspecie(rs.getString("especie"));
+                animal.setRaza(rs.getString("raza"));
+                animal.setNombre(rs.getString("nombre"));
+                animal.setEdad(rs.getInt("edad"));
+                animal.setEstadoSalud(rs.getString("estado_salud"));
+                Object idRecinto = rs.getObject("id_recinto");
+                animal.setRecintoId(idRecinto != null ? idRecinto.toString() : null);
+                return animal;
+            }, codigoRegistro);
+            return lista.isEmpty() ? null : lista.get(0);
+        } 
+        catch (DataAccessException e) 
+        {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    /**
+     * Actualiza los campos de información de un animal, excepto su codigo de registro
+     *
+     * @param animal Datos actualizados del animal
+     * @return true si se actualizó correctamente, false en caso contrario
+     */
+    public boolean updateAnimalInfo(AnimalDTO animal) 
+    {
+        try 
+        {
+            String query = sqlQueries.getProperty("update-animalInfo");
+            int rows = jdbcTemplate.update(query, animal.getEspecie(), animal.getRaza(), animal.getNombre(), animal.getEdad(), animal.getEstadoSalud(), animal.getCodigoRegistro());
+            return rows > 0;
+        } 
+        catch (DataAccessException e) 
+        {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    /**
+     * Reemplaza el tratamiento médico de un animal
+     *
+     * @param codigoRegistro Código único del animal
+     * @param medicacion     Nuevo tratamiento médico
+     * @return true si tenía un ingreso activo y se actualizó, false en caso contrario
+     */
+    public boolean updateTratamientoVigente(String codigoRegistro, String medicacion) 
+    {
+        try 
+        {
+            String query = sqlQueries.getProperty("update-tratamientoVigente");
+            int rows = jdbcTemplate.update(query, medicacion, codigoRegistro);
+            return rows > 0;
+        } 
+        catch (DataAccessException e) 
+        {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    /**
+     * Comprueba si existe un veterinario con ese id concreto
+     *
+     * @param veterinarioId Identificador del veterinario
+     * @return true si existe, false en caso contrario
+     */
+    public boolean existsVeterinario(Long veterinarioId) 
+    {
+        String query = sqlQueries.getProperty("select-countVeterinarioById");
+        Integer count = jdbcTemplate.queryForObject(query, Integer.class, veterinarioId);
+        return count != null && count > 0;
+    }
+
+    /**
+     * Cambia el veterinario asignado en el historial clinico de un animal
+     *
+     * @param codigoRegistro Código único del animal
+     * @param veterinarioId  Identificador del nuevo veterinario
+     * @return true si se actualizó correctamente, false en caso contrario
+     */
+    public boolean updateVeterinarioAnimal(String codigoRegistro, Long veterinarioId) 
+    {
+        try 
+        {
+            String query = sqlQueries.getProperty("update-veterinarioAnimal");
+            int rows = jdbcTemplate.update(query, veterinarioId, codigoRegistro);
+            return rows > 0;
+        } 
+        catch (DataAccessException e) 
+        {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    /**
+     * Obtiene el id del recinto correspondiente al hospital 
+     *
+     * @return ID del hospital o null si no existe
+     */
+    public Long findHospitalId() 
+    {
+        try 
+        {
+            return jdbcTemplate.queryForObject(sqlQueries.getProperty("select-findHospitalId"), Long.class);
+        } 
+        catch (Exception e) 
+        {
+            return null;
+        }
+    }
+
+    /**
+     * Busca un recinto por su id
+     *
+     * @param id Identificador del recinto
+     * @return RecintoDTO si existe, o null en caso contrario
+     */
+    public RecintoDTO findRecintoById(Long id) 
+    {
+        try 
+        {
+            String query = sqlQueries.getProperty("select-findRecintoById");
+            List<RecintoDTO> lista = jdbcTemplate.query(query, (rs, rowNum) -> 
+            {
+                RecintoDTO dto = new RecintoDTO();
+                dto.setId(rs.getLong("id"));
+                dto.setNombre(rs.getString("nombre"));
+                dto.setUbicacion(rs.getString("ubicacion"));
+                dto.setCapacidadMaxima(rs.getInt("capacidadMaxima"));
+                dto.setCapacidadActual(rs.getInt("capacidadActual"));
+                return dto;
+            }, id);
+            return lista.isEmpty() ? null : lista.get(0);
+        } 
+        catch (DataAccessException e) 
+        {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    /**
+     * Cambia a un animal de recinto actualizando el origen y el destinio
+     *
+     * @param codigoRegistro Código único del animal
+     * @param recintoOrigen  ID del recinto anterior 
+     * @param recintoDestino ID del nuevo recinto
+     * @return true si el cambio se realizó correctamente, false en caso contrario
+     */
+    @Transactional
+    public boolean cambiarRecintoAnimal(String codigoRegistro, Long recintoOrigen, Long recintoDestino) 
+    {
+        try 
+        {
+            int rows = jdbcTemplate.update(sqlQueries.getProperty("update-animalRecinto"), recintoDestino, codigoRegistro);
+            if (rows > 0) 
+            {
+                if (recintoOrigen != null) 
+                {
+                    jdbcTemplate.update(sqlQueries.getProperty("update-recintoCapacidadRestar"), recintoOrigen);
+                }
+                jdbcTemplate.update(sqlQueries.getProperty("update-recintoCapacidad"), recintoDestino);
+                return true;
+            }
+            return false;
+        } 
+        catch (Exception e) 
+        {
+            e.printStackTrace();
+            return false;
+        }
     }
 }
