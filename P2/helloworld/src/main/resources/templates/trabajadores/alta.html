@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html data-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/pico.classless.min.css}">
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <title>Alta de trabajador</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Refugio de animales</h1>
+        <p>Gestión de trabajadores</p>
+    </header>
+
+    <nav>
+        <ul>
+            <li>
+                <a th:href="@{/}">Inicio</a>
+            </li>
+
+            <li th:if="${session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/trabajadores}">Trabajadores</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/animales}">Animales</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/adopciones}">Adopciones</a>
+            </li>
+
+            <li th:if="${session.rol == 'MONITOR' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/visitas}">Visitas</a>
+            </li>
+
+            <li th:if="${session.rol != null}">
+                <a th:href="@{/logout}">Cerrar sesión</a>
+            </li>
+        </ul>
+    </nav>
+
+    <main>
+
+        <h2>Registrar nuevo trabajador</h2>
+
+        <p>
+            Introduce los datos personales y profesionales
+            del trabajador que se incorpora al centro.
+        </p>
+
+        <form th:action="@{/trabajadores/alta}"
+              th:object="${trabajador}"
+              method="post">
+
+            <label for="nombre">Nombre:</label>
+            <input type="text"
+                   id="nombre"
+                   th:field="*{nombre}"
+                   required>
+
+            <label for="apellidos">Apellidos:</label>
+            <input type="text"
+                   id="apellidos"
+                   th:field="*{apellidos}"
+                   required>
+
+            <label for="dni">DNI:</label>
+            <input type="text"
+                   id="dni"
+                   th:field="*{dni}"
+                   required>
+
+            <label for="fechaNacimiento">Fecha de nacimiento:</label>
+            <input type="date"
+                   id="fechaNacimiento"
+                   th:field="*{fechaNacimiento}"
+                   required>
+
+            <label for="direccion">Dirección:</label>
+            <input type="text"
+                   id="direccion"
+                   th:field="*{direccion}"
+                   required>
+
+            <label for="categoria">Categoría profesional:</label>
+
+            <select id="categoria"
+                    th:field="*{categoria}"
+                    required>
+
+                <option value="">Selecciona una categoría</option>
+                <option value="ADMINISTRATIVO">Administrativo</option>
+                <option value="MONITOR">Monitor</option>
+                <option value="VETERINARIO">Veterinario</option>
+
+            </select>
+
+            <h3>Datos específicos del veterinario</h3>
+
+            <label for="numeroColegiado">Número de colegiado:</label>
+            <input type="text"
+                   id="numeroColegiado"
+                   th:field="*{numeroColegiado}">
+
+            <p>
+                El número de colegiado solo debe rellenarse
+                cuando el trabajador sea veterinario.
+            </p>
+
+            <button type="submit">Registrar trabajador</button>
+
+        </form>
+
+        <p>
+            <a th:href="@{/trabajadores}">Volver a trabajadores</a>
+        </p>
+
+    </main>
+
+</body>
+</html>
+

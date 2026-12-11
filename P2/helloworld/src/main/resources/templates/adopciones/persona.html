@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/pico.classless.min.css}">
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <title>Adopciones por persona</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Refugio de animales</h1>
+        <p>Consulta de adoptantes</p>
+    </header>
+
+    <nav>
+        <ul>
+            <li>
+                <a th:href="@{/}">Inicio</a>
+            </li>
+
+            <li th:if="${session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/trabajadores}">Trabajadores</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/animales}">Animales</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/adopciones}">Adopciones</a>
+            </li>
+
+            <li th:if="${session.rol == 'MONITOR' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/visitas}">Visitas</a>
+            </li>
+
+            <li th:if="${session.rol != null}">
+                <a th:href="@{/logout}">Cerrar sesión</a>
+            </li>
+        </ul>
+    </nav>
+
+    <main>
+
+        <h2>Consultar adopciones de una persona</h2>
+
+        <form th:action="@{/adopciones/persona}" method="get">
+
+            <label for="dni">DNI del adoptante:</label>
+
+            <input type="text"
+                   id="dni"
+                   name="dni"
+                   required>
+
+            <button type="submit">Consultar</button>
+
+        </form>
+
+        <h3>Adopciones de la persona</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Fecha de adopción</th>
+                    <th>Animal</th>
+                    <th>Especie</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="adopcion : ${adopciones}">
+                    <td th:text="${adopcion.fecha}"></td>
+                    <td th:text="${adopcion.nombreAnimal}"></td>
+                    <td th:text="${adopcion.especie}"></td>
+                    <td th:text="${adopcion.estado}"></td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(adopciones)}">
+                    <td colspan="4">No hay adopciones para esta persona.</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <p>
+            <a th:href="@{/adopciones}">Volver a adopciones</a>
+        </p>
+
+    </main>
+
+</body>
+</html>

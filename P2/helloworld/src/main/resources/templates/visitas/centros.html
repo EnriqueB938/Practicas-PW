@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/pico.classless.min.css}">
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <title>Centros educativos</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Refugio de animales</h1>
+        <p>Gestión de visitas escolares</p>
+    </header>
+
+    <nav>
+        <ul>
+            <li>
+                <a th:href="@{/}">Inicio</a>
+            </li>
+
+            <li th:if="${session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/trabajadores}">Trabajadores</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/animales}">Animales</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/adopciones}">Adopciones</a>
+            </li>
+
+            <li th:if="${session.rol == 'MONITOR' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/visitas}">Visitas</a>
+            </li>
+
+            <li th:if="${session.rol != null}">
+                <a th:href="@{/logout}">Cerrar sesión</a>
+            </li>
+        </ul>
+    </nav>
+
+    <main>
+
+        <h2>Registrar centro educativo</h2>
+
+        <form th:action="@{/visitas/centros}"
+              th:object="${centro}"
+              method="post">
+
+            <label for="codigo">Código de centro:</label>
+
+            <input type="text"
+                   id="codigo"
+                   th:field="*{codigo}"
+                   minlength="8"
+                   maxlength="8"
+                   pattern="[A-Za-z0-9]{8}"
+                   required>
+
+            <label for="nombre">Nombre del centro:</label>
+            <input type="text"
+                   id="nombre"
+                   th:field="*{nombre}"
+                   required>
+
+            <label for="direccion">Dirección:</label>
+            <input type="text"
+                   id="direccion"
+                   th:field="*{direccion}"
+                   required>
+
+            <h3>Profesor de contacto</h3>
+
+            <label for="profesorNombre">Nombre:</label>
+            <input type="text"
+                   id="profesorNombre"
+                   th:field="*{profesorNombre}"
+                   required>
+
+            <label for="profesorApellidos">Apellidos:</label>
+            <input type="text"
+                   id="profesorApellidos"
+                   th:field="*{profesorApellidos}"
+                   required>
+
+            <label for="profesorEmail">Correo electrónico:</label>
+            <input type="email"
+                   id="profesorEmail"
+                   th:field="*{profesorEmail}"
+                   required>
+
+            <button type="submit">Registrar centro</button>
+
+        </form>
+
+        <p>
+            <a th:href="@{/visitas}">Volver a visitas</a>
+        </p>
+
+    </main>
+
+</body>
+</html>

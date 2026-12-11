@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html data-theme="light" lang="es" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/pico.classless.min.css}">
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <title>Refugio de Animales</title>
+    <p>Rol trabajador: <span th:text="${session.rol}">Ninguno</span></p>
+
+</head>
+
+<body class="pagina-home">
+    
+    <img th:src="@{/images/UCO.jpg}"
+         alt="Logo UCO"
+         class="imagen-centrada">
+
+    <h2>Bienvenido al refugio de animales</h2>
+
+    <p>Selecciona la sección a la que deseas acceder:</p>
+
+    <nav class="menu-principal">
+
+        <a class="boton-home" th:if="${session.rol == null}" th:href="@{/login(seccion='animales')}">Animales</a>
+        <a class="boton-home" th:if="${session.rol != null}" th:href="@{/animales}">Animales</a>
+
+        <a class="boton-home" th:if="${session.rol == null}" th:href="@{/login(seccion='adopciones')}">Adopciones</a>
+        <a class="boton-home" th:if="${session.rol != null}" th:href="@{/adopciones}">Adopciones</a>
+
+        <a class="boton-home" th:if="${session.rol == null}" th:href="@{/login(seccion='trabajadores')}">Trabajadores</a>
+        <a class="boton-home" th:if="${session.rol != null}" th:href="@{/trabajadores}">Trabajadores</a>
+
+        <a class="boton-home" th:if="${session.rol == null}" th:href="@{/login(seccion='visitas')}">Visitas</a>
+        <a class="boton-home" th:if="${session.rol != null}" th:href="@{/visitas}">Visitas</a>
+
+    </nav>
+
+</body>
+</html>

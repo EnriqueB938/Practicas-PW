@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/pico.classless.min.css}">
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <title>Animales por veterinario</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Refugio de animales</h1>
+        <p>Consulta veterinaria</p>
+    </header>
+
+    <nav>
+        <ul>
+            <li>
+                <a th:href="@{/}">Inicio</a>
+            </li>
+
+            <li th:if="${session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/trabajadores}">Trabajadores</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/animales}">Animales</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/adopciones}">Adopciones</a>
+            </li>
+
+            <li th:if="${session.rol == 'MONITOR' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/visitas}">Visitas</a>
+            </li>
+
+            <li th:if="${session.rol != null}">
+                <a th:href="@{/logout}">Cerrar sesión</a>
+            </li>
+        </ul>
+    </nav>
+
+    <main>
+
+        <h2>Consultar animales de un veterinario</h2>
+
+        <form th:action="@{/animales/veterinario}" method="get">
+
+            <label for="veterinarioId">Veterinario:</label>
+
+            <select id="veterinarioId" name="veterinarioId" required>
+
+                <option value="">Selecciona un veterinario</option>
+
+                <option th:each="veterinario : ${veterinarios}"
+                        th:value="${veterinario.id}"
+                        th:text="${veterinario.nombre + ' ' + veterinario.apellidos}">
+                </option>
+
+            </select>
+
+            <button type="submit">Consultar animales</button>
+
+        </form>
+
+        <h3>Animales asignados</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Especie</th>
+                    <th>Estado de salud</th>
+                    <th>Medicación</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="animal : ${animalesVeterinario}">
+                    <td th:text="${animal.codigoRegistro}"></td>
+                    <td th:text="${animal.nombre}"></td>
+                    <td th:text="${animal.especie}"></td>
+                    <td th:text="${animal.estadoSalud}"></td>
+                    <td th:text="${animal.medicacion}"></td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(animalesVeterinario)}">
+                    <td colspan="5">No hay animales para mostrar.</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <p>
+            <a th:href="@{/animales}">Volver a animales</a>
+        </p>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html data-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/pico.classless.min.css}">
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <title>Disponibilidad de monitores</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Refugio de animales</h1>
+        <p>Gestión de disponibilidad</p>
+    </header>
+
+    <nav>
+        <ul>
+            <li>
+                <a th:href="@{/}">Inicio</a>
+            </li>
+
+            <li th:if="${session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/trabajadores}">Trabajadores</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/animales}">Animales</a>
+            </li>
+
+            <li th:if="${session.rol == 'VETERINARIO' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/adopciones}">Adopciones</a>
+            </li>
+
+            <li th:if="${session.rol == 'MONITOR' or session.rol == 'ADMINISTRATIVO'}">
+                <a th:href="@{/visitas}">Visitas</a>
+            </li>
+
+            <li th:if="${session.rol != null}">
+                <a th:href="@{/logout}">Cerrar sesión</a>
+            </li>
+        </ul>
+    </nav>
+
+    <main>
+
+        <h2>Asignar disponibilidad a un monitor</h2>
+
+        <form th:action="@{/trabajadores/disponibilidad}"
+              th:object="${disponibilidad}"
+              method="post">
+
+            <label for="monitorId">Seleccionar monitor:</label>
+
+            <select id="monitorId"
+                    th:field="*{monitorId}"
+                    required>
+
+                <option value="">Selecciona un monitor</option>
+
+                <option th:each="monitor : ${monitores}"
+                        th:value="${monitor.id}"
+                        th:text="${monitor.nombre + ' ' + monitor.apellidos}">
+                </option>
+
+            </select>
+
+            <h3>Días disponibles</h3>
+
+            <p>Selecciona uno o varios días laborables:</p>
+
+            <label>
+                <input type="checkbox" th:field="*{dias}" value="LUNES">
+                Lunes
+            </label>
+
+            <label>
+                <input type="checkbox" th:field="*{dias}" value="MARTES">
+                Martes
+            </label>
+
+            <label>
+                <input type="checkbox" th:field="*{dias}" value="MIERCOLES">
+                Miércoles
+            </label>
+
+            <label>
+                <input type="checkbox" th:field="*{dias}" value="JUEVES">
+                Jueves
+            </label>
+
+            <label>
+                <input type="checkbox" th:field="*{dias}" value="VIERNES">
+                Viernes
+            </label>
+
+            <button type="submit">Guardar disponibilidad</button>
+
+        </form>
+
+        <p>
+            La asignación debe respetar la cobertura de todos
+            los días laborables indicada en las normas del refugio.
+        </p>
+
+        <p>
+            <a th:href="@{/trabajadores}">Volver a trabajadores</a>
+        </p>
+
+    </main>
+
+</body>
+</html>
