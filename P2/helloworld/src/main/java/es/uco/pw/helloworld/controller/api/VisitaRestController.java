@@ -13,7 +13,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import es.uco.pw.helloworld.model.domain.api.CentroEducativoApiDTO;
 import es.uco.pw.helloworld.model.domain.api.SolicitudVisitaApiDTO;
 import es.uco.pw.helloworld.model.domain.api.VisitaAsignadaApiDTO;
@@ -193,5 +194,161 @@ public class VisitaRestController {
 
     private boolean esVacio(String texto) {
         return texto == null || texto.trim().isEmpty();
+    }
+
+/**
+     * Modifica parcialmente las características de una solicitud de visita existente
+     * (número de estudiantes y/o nivel educativo).
+     *
+     * @param id        Identificador de la solicitud de visita.
+     * @param request   Objeto JSON con los campos a actualizar.
+     * @return {@code 200 OK} con la solicitud actualizada; {@code 404 NOT_FOUND} si la solicitud
+     *         no existe; {@code 422 UNPROCESSABLE_ENTITY} si no se envía ningún campo válido o
+     *         los valores incumplen las restricciones.
+     */
+    @PatchMapping(path = "/solicitudes/{id}", consumes = "application/json")
+    public ResponseEntity<SolicitudVisitaApiDTO> patchCaracteristicasSolicitud(
+            @PathVariable Long id,
+            @RequestBody SolicitudVisitaApiDTO request) {
+        SolicitudVisitaApiDTO actual = visitaApiRepository.findSolicitudById(id);
+        if (actual == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
+        if (request == null || (request.getNumeroEstudiantes() == null && request.getNivelEducativo() == null)) {
+            return new ResponseEntity<>(actual, HttpStatus.UNPROCESSABLE_ENTITY);
+        }
+
+        Integer nuevoNumero = actual.getNumeroEstudiantes();
+        if (request.getNumeroEstudiantes() != null) {
+            if (request.getNumeroEstudiantes() <= 0) {
+                return new ResponseEntity<>(actual, HttpStatus.UNPROCESSABLE_ENTITY);
+            }
+            nuevoNumero = request.getNumeroEstudiantes();
+        }
+
+        String nuevoNivel = actual.getNivelEducativo();
+        if (request.getNivelEducativo() != null) {
+            if (esVacio(request.getNivelEducativo())) {
+                return new ResponseEntity<>(actual, HttpStatus.UNPROCESSABLE_ENTITY);
+            }
+            nuevoNivel = request.getNivelEducativo().trim();
+        }
+
+        boolean actualizado = visitaApiRepository.updateSolicitudCaracteristicas(id, nuevoNumero, nuevoNivel);
+        if (actualizado) {
+            return new ResponseEntity<>(visitaApiRepository.findSolicitudById(id), HttpStatus.OK);
+        }
+        return new ResponseEntity<>(actual, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    /**
+     * Modifica los días de la semana preferibles de una solicitud de visita,
+     * garantizando que tras el cambio permanezca al menos un día válido seleccionado.
+     *
+     * @param id      Identificador de la solicitud de visita.
+     * @param request Objeto JSON que contiene la nueva lista {@code diasPreferibles}.
+     * @return {@code 200 OK} con la solicitud actualizada; {@code 404 NOT_FOUND} si la solicitud
+     *         no existe; {@code 422 UNPROCESSABLE_ENTITY} si la lista queda vacía o contiene días no válidos.
+     */
+    @PatchMapping(path = "/solicitudes/{id}/dias", consumes = "application/json")
+    public ResponseEntity<SolicitudVisitaApiDTO> patchDiasPreferiblesSolicitud(
+            @PathVariable Long id,
+            @RequestBody SolicitudVisitaApiDTO request) {
+        SolicitudVisitaApiDTO actual = visitaApiRepository.findSolicitudById(id);
+        if (actual == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
+        if (request == null || request.getDiasPreferibles() == null || request.getDiasPreferibles().isEmpty()) {
+            return new ResponseEntity<>(actual, HttpStatus.UNPROCESSABLE_ENTITY);
+        }
+
+        List<String> diasNormalizados = normalizarYValidarDias(request.getDiasPreferibles());
+        if (diasNormalizados == null || diasNormalizados.isEmpty()) {
+            return new ResponseEntity<>(actual, HttpStatus.UNPROCESSABLE_ENTITY);
+        }
+
+        boolean actualizado = visitaApiRepository.updateDiasPreferibles(id, diasNormalizados);
+        if (actualizado) {
+            return new ResponseEntity<>(visitaApiRepository.findSolicitudById(id), HttpStatus.OK);
+        }
+        return new ResponseEntity<>(actual, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    /**
+     * Cambia el monitor asignado a una visita escolar activa, verificando que el nuevo
+     * monitor existe, tiene disponibilidad en el día inicialmente asignado y no tiene
+     * otra visita activa ese mismo día.
+     *
+     * @param id      Identificador de la visita asignada ({@code visitas_asignadas.id}).
+     * @param request Objeto JSON con el campo {@code monitorId} del nuevo monitor.
+     * @return {@code 200 OK} con la visita actualizada; {@code 404 NOT_FOUND} si la visita o el
+     *         nuevo monitor no existen; {@code 422 UNPROCESSABLE_ENTITY} si la visita no está activa,
+     *         el monitor no trabaja ese día o ya tiene otra visita asignada ese día.
+     */
+    @PatchMapping(path = "/{id}/monitor", consumes = "application/json")
+    public ResponseEntity<VisitaAsignadaApiDTO> patchMonitorVisita(
+            @PathVariable Long id,
+            @RequestBody VisitaAsignadaApiDTO request) {
+        VisitaAsignadaApiDTO visitaActual = visitaApiRepository.findVisitaAsignadaById(id);
+        if (visitaActual == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
+        if (!"ACTIVA".equalsIgnoreCase(visitaActual.getEstado())) {
+            return new ResponseEntity<>(visitaActual, HttpStatus.UNPROCESSABLE_ENTITY);
+        }
+
+        if (request == null || request.getMonitorId() == null) {
+            return new ResponseEntity<>(visitaActual, HttpStatus.UNPROCESSABLE_ENTITY);
+        }
+
+        Long nuevoMonitorId = request.getMonitorId();
+        if (!visitaApiRepository.existeMonitor(nuevoMonitorId)) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
+        String diaAsignado = visitaActual.getDiaAsignado();
+        if (!visitaApiRepository.tieneMonitorDisponibilidadEnDia(nuevoMonitorId, diaAsignado)) {
+            return new ResponseEntity<>(visitaActual, HttpStatus.UNPROCESSABLE_ENTITY);
+        }
+
+        if (visitaApiRepository.estaMonitorOcupadoEnDia(nuevoMonitorId, diaAsignado, id)) {
+            return new ResponseEntity<>(visitaActual, HttpStatus.UNPROCESSABLE_ENTITY);
+        }
+
+        boolean actualizado = visitaApiRepository.updateMonitorVisita(id, nuevoMonitorId);
+        if (actualizado) {
+            return new ResponseEntity<>(visitaApiRepository.findVisitaAsignadaById(id), HttpStatus.OK);
+        }
+        return new ResponseEntity<>(visitaActual, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    /**
+     * Cancela mediante borrado físico una solicitud de visita que aún no tenga
+     * ningún monitor asignado.
+     *
+     * @param id Identificador de la solicitud de visita a cancelar.
+     * @return {@code 204 NO_CONTENT} si se elimina correctamente; {@code 404 NOT_FOUND} si la
+     *         solicitud no existe; {@code 422 UNPROCESSABLE_ENTITY} si ya tiene un monitor asignado.
+     */
+    @DeleteMapping("/solicitudes/{id}")
+    public ResponseEntity<Void> deleteSolicitudSinMonitor(@PathVariable Long id) {
+        SolicitudVisitaApiDTO actual = visitaApiRepository.findSolicitudById(id);
+        if (actual == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
+        if (!"PENDIENTE".equalsIgnoreCase(actual.getEstado())
+                || visitaApiRepository.tieneSolicitudMonitorAsignado(id)) {
+            return new ResponseEntity<>(HttpStatus.UNPROCESSABLE_ENTITY);
+        }
+
+        boolean eliminada = visitaApiRepository.deleteSolicitudSinMonitor(id);
+        if (eliminada) {
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        }
+        return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
     }
 }
