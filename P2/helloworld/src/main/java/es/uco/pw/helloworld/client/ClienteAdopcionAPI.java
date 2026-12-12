@@ -5,11 +5,13 @@ import java.util.List;
 import java.time.LocalDate;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
 import es.uco.pw.helloworld.model.domain.AdopcionDTO;
+import es.uco.pw.helloworld.model.domain.FallecimientoDTO;
 
 /**
  * Cliente de prueba para la API REST de adopciones.
@@ -19,9 +21,7 @@ public class ClienteAdopcionAPI
     private static final String BASE_URL = "http://localhost:8080/api/adopciones";
 
     /**
-     * Ejecuta las pruebas de las operaciones GET y POST de adopciones.
-     *
-     * @param args argumentos de ejecucion
+     * Ejecuta las pruebas de GET, POST y PATCH.
      */
     public static void main(String[] args)
     {
@@ -29,12 +29,11 @@ public class ClienteAdopcionAPI
 
         sendGetRequests(rest);
         sendPostRequests(rest);
+        sendPatchRequests();
     }
 
     /**
      * Prueba las cuatro consultas GET de adopciones.
-     *
-     * @param rest cliente HTTP
      */
     private static void sendGetRequests(RestTemplate rest)
     {
@@ -53,10 +52,6 @@ public class ClienteAdopcionAPI
 
     /**
      * Realiza una consulta GET y muestra las adopciones recibidas.
-     *
-     * @param rest cliente HTTP
-     * @param description descripcion de la peticion
-     * @param url direccion del endpoint
      */
     private static void sendGetRequest(RestTemplate rest, String description, String url)
     {
@@ -90,14 +85,12 @@ public class ClienteAdopcionAPI
         }
         catch (RestClientException exception)
         {
-            System.out.println("Error en la peticion GET: " + exception.getMessage());
+            System.out.println("Error GET: " + exception.getMessage());
         }
     }
 
     /**
      * Prueba las validaciones del POST con peticiones incorrectas.
-     *
-     * @param rest cliente HTTP
      */
     private static void sendPostRequests(RestTemplate rest)
     {
@@ -140,9 +133,56 @@ public class ClienteAdopcionAPI
             System.out.println("HTTP: " + exception.getStatusCode());
             System.out.println("Peticion rechazada correctamente.");
         }
+    }
+
+    /**
+     * Prueba el PATCH de fallecimiento con peticiones incorrectas.
+     */
+    private static void sendPatchRequests()
+    {
+        RestTemplate rest = new RestTemplate(
+                new HttpComponentsClientHttpRequestFactory());
+
+        System.out.println("\n==== PATCH: ANIMAL INEXISTENTE ====");
+
+        FallecimientoDTO fallecimiento = new FallecimientoDTO();
+        fallecimiento.setCodigoAnimal("ANIMAL-INEXISTENTE-PRUEBA");
+        fallecimiento.setFechaFallecimiento(LocalDate.of(2026, 12, 1));
+
+        try
+        {
+            rest.patchForObject(
+                    BASE_URL + "/fallecimiento",
+                    fallecimiento,
+                    FallecimientoDTO.class);
+
+            System.out.println("Peticion procesada.");
+        }
+        catch (HttpClientErrorException exception)
+        {
+            System.out.println("HTTP: " + exception.getStatusCode());
+            System.out.println("Peticion rechazada correctamente.");
+        }
         catch (RestClientException exception)
         {
-            System.out.println("Error HTTP: " + exception.getMessage());
+            System.out.println("Error PATCH: " + exception.getMessage());
+        }
+
+        System.out.println("\n==== PATCH: FECHA DE FALLECIMIENTO FUTURA ====");
+
+        fallecimiento.setFechaFallecimiento(LocalDate.of(2027, 1, 1));
+
+        try
+        {
+            rest.patchForObject(
+                    BASE_URL + "/fallecimiento",
+                    fallecimiento,
+                    FallecimientoDTO.class);
+        }
+        catch (HttpClientErrorException exception)
+        {
+            System.out.println("HTTP: " + exception.getStatusCode());
+            System.out.println("Fecha futura rechazada correctamente.");
         }
     }
 }
