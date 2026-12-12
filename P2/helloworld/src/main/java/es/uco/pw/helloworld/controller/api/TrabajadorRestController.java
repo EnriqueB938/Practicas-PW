@@ -2,11 +2,14 @@ package es.uco.pw.helloworld.controller.api;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -23,6 +26,9 @@ import es.uco.pw.helloworld.repository.TrabajadorRepository;
  * (administrativos, veterinarios y monitores).
  *
  * Semana 1: consultas (GET) y alta de trabajadores (POST).
+ * Semana 2: modificación de datos y de días de monitores (PATCH) y bajas de
+ * veterinarios y monitores (DELETE). Las bajas son lógicas: se guarda la fecha
+ * de baja para no perder el historial de ingresos y de visitas.
  */
 @RestController
 @RequestMapping(path = "/api/trabajadores", produces = "application/json")
@@ -181,6 +187,236 @@ public class TrabajadorRestController {
 
         List<TrabajadorDTO> monitores = trabajadorRepository.obtenerMonitoresPorDia(diaNormalizado);
         return new ResponseEntity<>(monitores, HttpStatus.OK);
+    }
+
+    // ------------------------------------------------------------------
+    // Semana 2: PATCH y DELETE
+    // ------------------------------------------------------------------
+
+    /**
+     * Actualiza los datos personales de un trabajador. Solo se modifican los campos
+     * que vienen en la petición (nombre, apellidos, fecha de nacimiento y dirección);
+     * el DNI, el número de colegiado y la categoría no se pueden cambiar.
+     *
+     * @param dni      DNI del trabajador que se modifica.
+     * @param cambios  Campos a modificar en formato JSON (los ausentes o nulos se mantienen).
+     * @return {@code 200 OK} con el trabajador actualizado,
+     *         {@code 404 NOT_FOUND} si no existe,
+     *         {@code 409 CONFLICT} si está dado de baja,
+     *         {@code 422 UNPROCESSABLE_CONTENT} con las causas si la petición no es válida, o
+     *         {@code 500 INTERNAL_SERVER_ERROR} si falla la actualización.
+     */
+    @PatchMapping(path = "/{dni}", consumes = "application/json")
+    public ResponseEntity<?> patchTrabajador(@PathVariable String dni, @RequestBody TrabajadorDTO cambios) {
+        TrabajadorDTO actual = trabajadorRepository.obtenerPorDni(dni.trim().toUpperCase());
+        if (actual == null) {
+            return new ResponseEntity<>(new ErrorApiDTO("No existe ningún trabajador con DNI " + dni),
+                    HttpStatus.NOT_FOUND);
+        }
+        if (actual.getFechaBaja() != null) {
+            return new ResponseEntity<>(new ErrorApiDTO("El trabajador " + actual.getDni()
+                    + " está dado de baja desde " + actual.getFechaBaja()), HttpStatus.CONFLICT);
+        }
+
+        List<String> causas = validarCambios(actual, cambios);
+        if (!causas.isEmpty()) {
+            return new ResponseEntity<>(new ErrorApiDTO("No se puede modificar el trabajador", causas),
+                    HttpStatus.UNPROCESSABLE_CONTENT);
+        }
+
+        // Se aplican solo los campos recibidos sobre los datos actuales
+        if (cambios.getNombre() != null) {
+            actual.setNombre(cambios.getNombre().trim());
+        }
+        if (cambios.getApellidos() != null) {
+            actual.setApellidos(cambios.getApellidos().trim());
+        }
+        if (cambios.getFechaNacimiento() != null) {
+            actual.setFechaNacimiento(cambios.getFechaNacimiento());
+        }
+        if (cambios.getDireccion() != null) {
+            actual.setDireccion(cambios.getDireccion().trim());
+        }
+
+        if (!trabajadorRepository.actualizarDatos(actual)) {
+            return new ResponseEntity<>(new ErrorApiDTO("No se pudo actualizar el trabajador"),
+                    HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+        return new ResponseEntity<>(trabajadorRepository.obtenerPorDni(actual.getDni()), HttpStatus.OK);
+    }
+
+    /**
+     * Añade días de disponibilidad a un monitor que ya tenía días asignados,
+     * aplicando las restricciones de la práctica 1: mientras queden días laborables
+     * sin ningún monitor, no se puede elegir un día que ya esté cubierto.
+     * Si alguna restricción no se cumple, no se asigna ningún día.
+     *
+     * @param dni  DNI del monitor.
+     * @param dias Lista de días que se quieren añadir, en formato JSON (por ejemplo {@code ["JUEVES"]}).
+     * @return {@code 200 OK} con todos los días del monitor tras el cambio,
+     *         {@code 404 NOT_FOUND} si no existe ningún monitor con ese DNI,
+     *         {@code 409 CONFLICT} si el monitor está dado de baja, o
+     *         {@code 422 UNPROCESSABLE_CONTENT} con la lista de restricciones que no se cumplen.
+     */
+    @PatchMapping(path = "/monitores/{dni}/dias", consumes = "application/json")
+    public ResponseEntity<?> patchDiasMonitor(@PathVariable String dni, @RequestBody List<String> dias) {
+        TrabajadorDTO monitor = trabajadorRepository.obtenerPorDni(dni.trim().toUpperCase());
+        if (monitor == null || !"MONITOR".equals(monitor.getCategoria())) {
+            return new ResponseEntity<>(new ErrorApiDTO("No existe ningún monitor con DNI " + dni),
+                    HttpStatus.NOT_FOUND);
+        }
+        if (monitor.getFechaBaja() != null) {
+            return new ResponseEntity<>(new ErrorApiDTO("El monitor " + monitor.getDni()
+                    + " está dado de baja desde " + monitor.getFechaBaja()), HttpStatus.CONFLICT);
+        }
+
+        List<String> diasActuales = trabajadorRepository.obtenerDiasMonitor(monitor.getId());
+        List<String> diasLibres = getDiasSinMonitor().getBody();
+        List<String> diasNuevos = new ArrayList<>();
+        List<String> causas = new ArrayList<>();
+
+        if (diasActuales.isEmpty()) {
+            causas.add("El monitor no tiene días asignados; esta operación solo añade días a monitores que ya tienen alguno");
+        }
+        if (dias == null || dias.isEmpty()) {
+            causas.add("No se ha indicado ningún día");
+        } else {
+            for (String dia : dias) {
+                String diaNormalizado = dia == null ? "" : dia.trim().toUpperCase();
+                if (!DIAS_LABORABLES.contains(diaNormalizado)) {
+                    causas.add("'" + dia + "' no es un día laborable válido " + DIAS_LABORABLES);
+                } else if (diasActuales.contains(diaNormalizado) || diasNuevos.contains(diaNormalizado)) {
+                    causas.add("El monitor ya tiene asignado el " + diaNormalizado);
+                } else if (!diasLibres.isEmpty() && !diasLibres.contains(diaNormalizado)) {
+                    // Restricción de la práctica 1: primero hay que cubrir los días vacantes
+                    causas.add("El " + diaNormalizado + " ya tiene monitor y todavía quedan días sin cubrir: "
+                            + diasLibres);
+                } else {
+                    diasNuevos.add(diaNormalizado);
+                }
+            }
+        }
+
+        if (!causas.isEmpty()) {
+            return new ResponseEntity<>(new ErrorApiDTO("No se han asignado los días", causas),
+                    HttpStatus.UNPROCESSABLE_CONTENT);
+        }
+
+        trabajadorRepository.anadirDiasMonitor(monitor.getId(), diasNuevos);
+        List<String> resultado = trabajadorRepository.obtenerDiasMonitor(monitor.getId());
+        resultado.sort(Comparator.comparingInt(DIAS_LABORABLES::indexOf));
+        return new ResponseEntity<>(resultado, HttpStatus.OK);
+    }
+
+    /**
+     * Da de baja a un veterinario, solo si no tiene asignado ningún animal hospitalizado.
+     * La baja es lógica: se registra la fecha y se conserva su historial.
+     *
+     * @param dni DNI del veterinario.
+     * @return {@code 204 NO_CONTENT} si se ha dado de baja,
+     *         {@code 404 NOT_FOUND} si no existe ningún veterinario con ese DNI,
+     *         {@code 409 CONFLICT} si tiene animales hospitalizados o ya estaba dado de baja.
+     */
+    @DeleteMapping("/veterinarios/{dni}")
+    public ResponseEntity<?> deleteVeterinario(@PathVariable String dni) {
+        TrabajadorDTO veterinario = trabajadorRepository.obtenerPorDni(dni.trim().toUpperCase());
+        if (veterinario == null || !"VETERINARIO".equals(veterinario.getCategoria())) {
+            return new ResponseEntity<>(new ErrorApiDTO("No existe ningún veterinario con DNI " + dni),
+                    HttpStatus.NOT_FOUND);
+        }
+        if (veterinario.getFechaBaja() != null) {
+            return new ResponseEntity<>(new ErrorApiDTO("El veterinario " + veterinario.getDni()
+                    + " ya está dado de baja desde " + veterinario.getFechaBaja()), HttpStatus.CONFLICT);
+        }
+
+        int hospitalizados = trabajadorRepository.contarHospitalizadosVeterinario(veterinario.getId());
+        if (hospitalizados > 0) {
+            return new ResponseEntity<>(new ErrorApiDTO("No se puede dar de baja al veterinario "
+                    + veterinario.getDni(), List.of("Tiene " + hospitalizados
+                    + " animal(es) hospitalizado(s) a su cargo")), HttpStatus.CONFLICT);
+        }
+
+        trabajadorRepository.darDeBajaVeterinario(veterinario.getId());
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+    /**
+     * Da de baja a un monitor, solo si todos sus días de disponibilidad están cubiertos
+     * también por otros monitores. La baja es lógica: se registra la fecha, se quitan
+     * sus días del cuadrante y se conservan sus visitas.
+     *
+     * @param dni DNI del monitor.
+     * @return {@code 204 NO_CONTENT} si se ha dado de baja,
+     *         {@code 404 NOT_FOUND} si no existe ningún monitor con ese DNI,
+     *         {@code 409 CONFLICT} con los días que quedarían sin cubrir, o si ya estaba dado de baja.
+     */
+    @DeleteMapping("/monitores/{dni}")
+    public ResponseEntity<?> deleteMonitor(@PathVariable String dni) {
+        TrabajadorDTO monitor = trabajadorRepository.obtenerPorDni(dni.trim().toUpperCase());
+        if (monitor == null || !"MONITOR".equals(monitor.getCategoria())) {
+            return new ResponseEntity<>(new ErrorApiDTO("No existe ningún monitor con DNI " + dni),
+                    HttpStatus.NOT_FOUND);
+        }
+        if (monitor.getFechaBaja() != null) {
+            return new ResponseEntity<>(new ErrorApiDTO("El monitor " + monitor.getDni()
+                    + " ya está dado de baja desde " + monitor.getFechaBaja()), HttpStatus.CONFLICT);
+        }
+
+        List<String> diasSinCubrir = new ArrayList<>();
+        for (String dia : trabajadorRepository.obtenerDiasMonitor(monitor.getId())) {
+            if (!trabajadorRepository.hayOtroMonitorElDia(dia, monitor.getId())) {
+                diasSinCubrir.add("El " + dia + " no lo cubre ningún otro monitor");
+            }
+        }
+        if (!diasSinCubrir.isEmpty()) {
+            return new ResponseEntity<>(new ErrorApiDTO("No se puede dar de baja al monitor "
+                    + monitor.getDni(), diasSinCubrir), HttpStatus.CONFLICT);
+        }
+
+        trabajadorRepository.darDeBajaMonitor(monitor.getId());
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+    /**
+     * Comprueba que una petición de modificación de datos es válida: no intenta
+     * cambiar campos fijos, trae al menos un campo modificable y sus valores son correctos.
+     *
+     * @param actual  Datos actuales del trabajador.
+     * @param cambios Campos recibidos en la petición.
+     * @return Lista con cada problema encontrado (vacía si la petición es válida).
+     */
+    private List<String> validarCambios(TrabajadorDTO actual, TrabajadorDTO cambios) {
+        List<String> causas = new ArrayList<>();
+
+        if (cambios.getDni() != null && !cambios.getDni().trim().equalsIgnoreCase(actual.getDni())) {
+            causas.add("El DNI no se puede modificar");
+        }
+        if (cambios.getNumeroColegiado() != null
+                && !cambios.getNumeroColegiado().equals(actual.getNumeroColegiado())) {
+            causas.add("El número de colegiado no se puede modificar");
+        }
+        if (cambios.getCategoria() != null
+                && !cambios.getCategoria().trim().equalsIgnoreCase(actual.getCategoria())) {
+            causas.add("La categoría no se puede modificar");
+        }
+
+        if (cambios.getNombre() == null && cambios.getApellidos() == null
+                && cambios.getFechaNacimiento() == null && cambios.getDireccion() == null) {
+            causas.add("No se ha indicado ningún campo modificable (nombre, apellidos, fechaNacimiento o direccion)");
+        }
+        if (cambios.getNombre() != null && cambios.getNombre().isBlank()) {
+            causas.add("El nombre no puede estar vacío");
+        }
+        if (cambios.getApellidos() != null && cambios.getApellidos().isBlank()) {
+            causas.add("Los apellidos no pueden estar vacíos");
+        }
+        if (cambios.getDireccion() != null && cambios.getDireccion().isBlank()) {
+            causas.add("La dirección no puede estar vacía");
+        }
+        if (cambios.getFechaNacimiento() != null && cambios.getFechaNacimiento().isAfter(LocalDate.now())) {
+            causas.add("La fecha de nacimiento no puede ser posterior a hoy");
+        }
+        return causas;
     }
 
     /**

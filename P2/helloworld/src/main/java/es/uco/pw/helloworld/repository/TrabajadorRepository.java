@@ -169,4 +169,118 @@ public class TrabajadorRepository extends AbstractRepository {
         String sql = sqlQueries.getProperty("disponibilidad.findDiasCubiertos");
         return jdbcTemplate.queryForList(sql, String.class);
     }
+
+    /**
+     * Actualiza los datos personales de un trabajador (nombre, apellidos, fecha de
+     * nacimiento y dirección). El DNI, la categoría y el número de colegiado no se modifican.
+     *
+     * @param t Trabajador con los datos ya actualizados; su DNI y su categoría
+     *          indican qué fila y qué tabla se modifican.
+     * @return {@code true} si se ha actualizado una fila
+     */
+    public boolean actualizarDatos(TrabajadorDTO t)
+    {
+        String clave;
+        switch (t.getCategoria())
+        {
+            case "ADMINISTRATIVO":
+                clave = "administrativo.update";
+                break;
+            case "VETERINARIO":
+                clave = "veterinario.update";
+                break;
+            case "MONITOR":
+                clave = "monitor.update";
+                break;
+            default:
+                return false;
+        }
+        int rows = jdbcTemplate.update(sqlQueries.getProperty(clave),
+                t.getNombre(), t.getApellidos(), t.getFechaNacimiento(), t.getDireccion(), t.getDni());
+        return rows > 0;
+    }
+
+    /**
+     * Obtiene los días de la semana en los que está disponible un monitor.
+     *
+     * @param monitorId Identificador del monitor
+     * @return Lista de días asignados (vacía si no tiene ninguno)
+     */
+    public List<String> obtenerDiasMonitor(Long monitorId)
+    {
+        String sql = sqlQueries.getProperty("disponibilidad.findByMonitor");
+        return jdbcTemplate.queryForList(sql, String.class, monitorId);
+    }
+
+    /**
+     * Añade días de disponibilidad a un monitor, sin borrar los que ya tenía.
+     * Reutiliza la consulta de inserción de la práctica 1.
+     *
+     * @param monitorId Identificador del monitor
+     * @param dias      Días que se le añaden
+     */
+    @Transactional
+    public void anadirDiasMonitor(Long monitorId, List<String> dias)
+    {
+        String sql = sqlQueries.getProperty("disponibilidad.insert");
+        for (String dia : dias)
+        {
+            jdbcTemplate.update(sql, monitorId, dia);
+        }
+    }
+
+    /**
+     * Comprueba si, además del monitor indicado, hay algún otro monitor disponible un día.
+     *
+     * @param dia       Día de la semana
+     * @param monitorId Monitor que se excluye de la comprobación
+     * @return {@code true} si otro monitor cubre ese día
+     */
+    public boolean hayOtroMonitorElDia(String dia, Long monitorId)
+    {
+        String sql = sqlQueries.getProperty("disponibilidad.countOtrosMonitoresDia");
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, dia, monitorId);
+        return count != null && count > 0;
+    }
+
+    /**
+     * Cuenta los animales hospitalizados (con un ingreso sin fecha de salida)
+     * que tiene asignados un veterinario.
+     *
+     * @param veterinarioId Identificador del veterinario
+     * @return Número de animales hospitalizados a su cargo
+     */
+    public int contarHospitalizadosVeterinario(Long veterinarioId)
+    {
+        String sql = sqlQueries.getProperty("veterinario.countHospitalizados");
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, veterinarioId);
+        return count != null ? count : 0;
+    }
+
+    /**
+     * Da de baja a un veterinario (borrado lógico: se guarda la fecha de baja y se
+     * conserva su historial de ingresos).
+     *
+     * @param veterinarioId Identificador del veterinario
+     * @return {@code true} si se ha dado de baja
+     */
+    public boolean darDeBajaVeterinario(Long veterinarioId)
+    {
+        String sql = sqlQueries.getProperty("veterinario.baja");
+        return jdbcTemplate.update(sql, veterinarioId) > 0;
+    }
+
+    /**
+     * Da de baja a un monitor (borrado lógico). Se eliminan sus días de disponibilidad
+     * para que deje de contar en el cuadrante, pero se conservan sus visitas asignadas.
+     *
+     * @param monitorId Identificador del monitor
+     * @return {@code true} si se ha dado de baja
+     */
+    @Transactional
+    public boolean darDeBajaMonitor(Long monitorId)
+    {
+        jdbcTemplate.update(sqlQueries.getProperty("disponibilidad.deleteByMonitor"), monitorId);
+        return jdbcTemplate.update(sqlQueries.getProperty("monitor.baja"), monitorId) > 0;
+    }
 }
