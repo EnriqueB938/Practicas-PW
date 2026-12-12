@@ -1,0 +1,245 @@
+package es.uco.pw.helloworld.client;
+
+import java.time.LocalDate;
+import java.util.Random;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
+import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.client.RestTemplate;
+
+import es.uco.pw.helloworld.model.domain.TrabajadorDTO;
+
+/**
+ * Cliente Java de pruebas que invoca mediante {@link RestTemplate} los endpoints
+ * de la API REST de trabajadores (Semana 1: GET y POST), comprobando tanto
+ * peticiones correctas como casos de error.
+ */
+public class ClienteTrabajadorAPI {
+
+    private static final String BASE_URL = "http://localhost:8080/api/trabajadores";
+
+    /**
+     * Punto de entrada que ejecuta todas las pruebas de la API de trabajadores.
+     * Requiere que la aplicación Spring Boot esté arrancada en el puerto 8080.
+     *
+     * @param args Argumentos de línea de comandos (no utilizados).
+     */
+    public static void main(String[] args) {
+        RestTemplate rest = new RestTemplate();
+        rest.setRequestFactory(new HttpComponentsClientHttpRequestFactory());
+
+        // Semana 1: GET y POST
+        probarGetTodos(rest);
+        probarGetPorCategoria(rest);
+        probarGetPorDni(rest);
+        probarPostTrabajador(rest);
+        probarGetDiasLibres(rest);
+        probarGetMonitoresPorDia(rest);
+    }
+
+    /**
+     * Prueba la obtención de todos los trabajadores (GET /api/trabajadores).
+     *
+     * @param rest Cliente HTTP {@link RestTemplate}.
+     */
+    private static void probarGetTodos(RestTemplate rest) {
+        System.out.println("==== 1. GET /api/trabajadores (VÁLIDO) ====");
+        ResponseEntity<TrabajadorDTO[]> respuesta = rest.getForEntity(BASE_URL, TrabajadorDTO[].class);
+        System.out.println("Código: " + respuesta.getStatusCode());
+        for (TrabajadorDTO t : respuesta.getBody()) {
+            System.out.println("  " + formatear(t));
+        }
+    }
+
+    /**
+     * Prueba la obtención de trabajadores por categoría, con una categoría válida
+     * y otra inexistente (GET /api/trabajadores?categoria=...).
+     *
+     * @param rest Cliente HTTP {@link RestTemplate}.
+     */
+    private static void probarGetPorCategoria(RestTemplate rest) {
+        System.out.println("\n==== 2. GET /api/trabajadores?categoria=veterinario (VÁLIDO) ====");
+        ResponseEntity<TrabajadorDTO[]> respuesta =
+                rest.getForEntity(BASE_URL + "?categoria={categoria}", TrabajadorDTO[].class, "veterinario");
+        System.out.println("Código: " + respuesta.getStatusCode());
+        for (TrabajadorDTO t : respuesta.getBody()) {
+            System.out.println("  " + formatear(t));
+        }
+
+        System.out.println("\n==== 3. GET /api/trabajadores?categoria=JEFE (ERROR: categoría inexistente) ====");
+        try {
+            rest.getForEntity(BASE_URL + "?categoria={categoria}", String.class, "JEFE");
+        } catch (RestClientResponseException e) {
+            mostrarError(e);
+        }
+    }
+
+    /**
+     * Prueba la consulta de un trabajador por DNI, existente e inexistente
+     * (GET /api/trabajadores/{dni}).
+     *
+     * @param rest Cliente HTTP {@link RestTemplate}.
+     */
+    private static void probarGetPorDni(RestTemplate rest) {
+        System.out.println("\n==== 4. GET /api/trabajadores/44444444D (VÁLIDO) ====");
+        ResponseEntity<TrabajadorDTO> respuesta =
+                rest.getForEntity(BASE_URL + "/{dni}", TrabajadorDTO.class, "44444444D");
+        System.out.println("Código: " + respuesta.getStatusCode());
+        System.out.println("  " + formatear(respuesta.getBody()));
+
+        System.out.println("\n==== 5. GET /api/trabajadores/00000000X (ERROR: no existe) ====");
+        try {
+            rest.getForEntity(BASE_URL + "/{dni}", String.class, "00000000X");
+        } catch (RestClientResponseException e) {
+            mostrarError(e);
+        }
+    }
+
+    /**
+     * Prueba el alta de trabajadores (POST /api/trabajadores): un veterinario y un
+     * monitor válidos, un DNI repetido y dos peticiones con datos incoherentes
+     * con la categoría.
+     *
+     * @param rest Cliente HTTP {@link RestTemplate}.
+     */
+    private static void probarPostTrabajador(RestTemplate rest) {
+        // DNI y número de colegiado aleatorios para poder repetir las pruebas sin conflictos
+        Random aleatorio = new Random();
+        String dniVeterinario = String.format("%08dV", aleatorio.nextInt(100_000_000));
+        String dniMonitor = String.format("%08dM", aleatorio.nextInt(100_000_000));
+        String colegiado = "VET-" + aleatorio.nextInt(100_000);
+
+        System.out.println("\n==== 6. POST /api/trabajadores veterinario (VÁLIDO) ====");
+        TrabajadorDTO veterinario = nuevoTrabajador(dniVeterinario, "Marta", "Ruiz Gómez",
+                "VETERINARIO", colegiado);
+        try {
+            ResponseEntity<TrabajadorDTO> respuesta = rest.postForEntity(BASE_URL, veterinario, TrabajadorDTO.class);
+            System.out.println("Código: " + respuesta.getStatusCode());
+            System.out.println("  " + formatear(respuesta.getBody()));
+        } catch (RestClientResponseException e) {
+            mostrarError(e);
+        }
+
+        System.out.println("\n==== 7. POST /api/trabajadores monitor (VÁLIDO) ====");
+        TrabajadorDTO monitor = nuevoTrabajador(dniMonitor, "Pablo", "Díaz Torres", "MONITOR", null);
+        try {
+            ResponseEntity<TrabajadorDTO> respuesta = rest.postForEntity(BASE_URL, monitor, TrabajadorDTO.class);
+            System.out.println("Código: " + respuesta.getStatusCode());
+            System.out.println("  " + formatear(respuesta.getBody()));
+        } catch (RestClientResponseException e) {
+            mostrarError(e);
+        }
+
+        System.out.println("\n==== 8. POST /api/trabajadores con DNI ya registrado (ERROR: conflicto) ====");
+        TrabajadorDTO repetido = nuevoTrabajador("11111111A", "Ana", "García", "ADMINISTRATIVO", null);
+        try {
+            rest.postForEntity(BASE_URL, repetido, String.class);
+        } catch (RestClientResponseException e) {
+            mostrarError(e);
+        }
+
+        System.out.println("\n==== 9. POST /api/trabajadores veterinario sin colegiado ni dirección (ERROR: datos) ====");
+        TrabajadorDTO incompleto = nuevoTrabajador(String.format("%08dI", aleatorio.nextInt(100_000_000)),
+                "Luis", "Moreno", "VETERINARIO", null);
+        incompleto.setDireccion(null);
+        try {
+            rest.postForEntity(BASE_URL, incompleto, String.class);
+        } catch (RestClientResponseException e) {
+            mostrarError(e);
+        }
+
+        System.out.println("\n==== 10. POST /api/trabajadores administrativo con colegiado (ERROR: datos) ====");
+        TrabajadorDTO incoherente = nuevoTrabajador(String.format("%08dC", aleatorio.nextInt(100_000_000)),
+                "Sara", "Navarro", "ADMINISTRATIVO", "VET-999");
+        try {
+            rest.postForEntity(BASE_URL, incoherente, String.class);
+        } catch (RestClientResponseException e) {
+            mostrarError(e);
+        }
+    }
+
+    /**
+     * Prueba la consulta de días sin monitor asignado
+     * (GET /api/trabajadores/monitores/dias-libres).
+     *
+     * @param rest Cliente HTTP {@link RestTemplate}.
+     */
+    private static void probarGetDiasLibres(RestTemplate rest) {
+        System.out.println("\n==== 11. GET /api/trabajadores/monitores/dias-libres (VÁLIDO) ====");
+        ResponseEntity<String[]> respuesta = rest.getForEntity(BASE_URL + "/monitores/dias-libres", String[].class);
+        System.out.println("Código: " + respuesta.getStatusCode());
+        String[] dias = respuesta.getBody();
+        System.out.println("  Días sin monitor: " + (dias.length == 0 ? "ninguno" : String.join(", ", dias)));
+    }
+
+    /**
+     * Prueba la consulta de monitores disponibles un día, con un día válido y otro
+     * no laborable (GET /api/trabajadores/monitores?dia=...).
+     *
+     * @param rest Cliente HTTP {@link RestTemplate}.
+     */
+    private static void probarGetMonitoresPorDia(RestTemplate rest) {
+        System.out.println("\n==== 12. GET /api/trabajadores/monitores?dia=LUNES (VÁLIDO) ====");
+        ResponseEntity<TrabajadorDTO[]> respuesta =
+                rest.getForEntity(BASE_URL + "/monitores?dia={dia}", TrabajadorDTO[].class, "LUNES");
+        System.out.println("Código: " + respuesta.getStatusCode());
+        for (TrabajadorDTO t : respuesta.getBody()) {
+            System.out.println("  " + t.getDni() + " - " + t.getNombre() + " " + t.getApellidos());
+        }
+
+        System.out.println("\n==== 13. GET /api/trabajadores/monitores?dia=DOMINGO (ERROR: día no laborable) ====");
+        try {
+            rest.getForEntity(BASE_URL + "/monitores?dia={dia}", String.class, "DOMINGO");
+        } catch (RestClientResponseException e) {
+            mostrarError(e);
+        }
+    }
+
+    /**
+     * Crea un trabajador de prueba con datos comunes.
+     *
+     * @param dni             DNI del trabajador.
+     * @param nombre          Nombre.
+     * @param apellidos       Apellidos.
+     * @param categoria       ADMINISTRATIVO, VETERINARIO o MONITOR.
+     * @param numeroColegiado Número de colegiado (solo veterinarios) o {@code null}.
+     * @return Trabajador listo para enviar en una petición POST.
+     */
+    private static TrabajadorDTO nuevoTrabajador(String dni, String nombre, String apellidos,
+            String categoria, String numeroColegiado) {
+        TrabajadorDTO t = new TrabajadorDTO();
+        t.setDni(dni);
+        t.setNombre(nombre);
+        t.setApellidos(apellidos);
+        t.setFechaNacimiento(LocalDate.of(1995, 6, 15));
+        t.setDireccion("Calle de Prueba 1, Córdoba");
+        t.setCategoria(categoria);
+        t.setNumeroColegiado(numeroColegiado);
+        return t;
+    }
+
+    /**
+     * Da formato de una línea a los datos principales de un trabajador.
+     *
+     * @param t Trabajador a mostrar.
+     * @return Texto con DNI, nombre, categoría y, si lo tiene, número de colegiado.
+     */
+    private static String formatear(TrabajadorDTO t) {
+        String texto = t.getDni() + " - " + t.getNombre() + " " + t.getApellidos() + " (" + t.getCategoria() + ")";
+        if (t.getNumeroColegiado() != null) {
+            texto += " colegiado " + t.getNumeroColegiado();
+        }
+        return texto;
+    }
+
+    /**
+     * Muestra el código de estado y el cuerpo de una respuesta de error.
+     *
+     * @param e Excepción lanzada por {@link RestTemplate} al recibir un código 4xx o 5xx.
+     */
+    private static void mostrarError(RestClientResponseException e) {
+        System.out.println("Código: " + e.getStatusCode());
+        System.out.println("  Respuesta: " + e.getResponseBodyAsString());
+    }
+}
