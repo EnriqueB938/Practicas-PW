@@ -14,53 +14,43 @@ import es.uco.pw.helloworld.model.domain.AdopcionDTO;
 import es.uco.pw.helloworld.model.domain.FallecimientoDTO;
 
 /**
- * Cliente de prueba para la API REST de adopciones.
+ * Cliente de prueba para la API REST de adopciones
  */
 public class ClienteAdopcionAPI
 {
     private static final String BASE_URL = "http://localhost:8080/api/adopciones";
 
     /**
-     * Ejecuta las pruebas de GET, POST y PATCH.
+     * Ejecuta las pruebas de GET, POST y PATCH
      */
     public static void main(String[] args)
     {
         RestTemplate rest = new RestTemplate();
-
         sendGetRequests(rest);
         sendPostRequests(rest);
         sendPatchRequests();
     }
 
     /**
-     * Prueba las cuatro consultas GET de adopciones.
+     * Prueba las cuatro consultas GET de adopciones
      */
     private static void sendGetRequests(RestTemplate rest)
     {
-        sendGetRequest(rest, "ADOPCIONES POSTERIORES A UNA FECHA",
-                BASE_URL + "?fecha=1900-01-01");
-
-        sendGetRequest(rest, "ADOPCIONES ACTIVAS DE UNA PERSONA",
-                BASE_URL + "/persona/99999999Z/activas");
-
-        sendGetRequest(rest, "ADOPCIONES FINALIZADAS POR FALLECIMIENTO",
-                BASE_URL + "/persona/99999999Z/fallecimientos");
-
-        sendGetRequest(rest, "ADOPCIONES DE UN ADMINISTRATIVO",
-                BASE_URL + "/administrativo/1");
+        sendGetRequest(rest, "ADOPCIONES POSTERIORES A UNA FECHA", BASE_URL + "?fecha=1900-01-01");
+        sendGetRequest(rest, "ADOPCIONES ACTIVAS DE UNA PERSONA", BASE_URL + "/persona/99999999Z/activas");
+        sendGetRequest(rest, "ADOPCIONES FINALIZADAS POR FALLECIMIENTO", BASE_URL + "/persona/99999999Z/fallecimientos");
+        sendGetRequest(rest, "ADOPCIONES DE UN ADMINISTRATIVO", BASE_URL + "/administrativo/1");
     }
 
     /**
-     * Realiza una consulta GET y muestra las adopciones recibidas.
+     * Realiza una consulta GET y muestra las adopciones recibidas
      */
     private static void sendGetRequest(RestTemplate rest, String description, String url)
     {
         System.out.println("\n==== GET: " + description + " ====");
-
         try
         {
-            ResponseEntity<AdopcionDTO[]> response =
-                    rest.getForEntity(url, AdopcionDTO[].class);
+            ResponseEntity<AdopcionDTO[]> response = rest.getForEntity(url, AdopcionDTO[].class);
 
             List<AdopcionDTO> adopciones = Arrays.asList(response.getBody());
 
@@ -122,11 +112,7 @@ public class ClienteAdopcionAPI
 
         try
         {
-            rest.postForEntity(
-                    BASE_URL + "?administrativoId={id}",
-                    adopcion,
-                    AdopcionDTO.class,
-                    Long.MAX_VALUE);
+            rest.postForEntity(BASE_URL + "?administrativoId={id}", adopcion, AdopcionDTO.class, Long.MAX_VALUE);
         }
         catch (HttpClientErrorException exception)
         {
@@ -136,13 +122,11 @@ public class ClienteAdopcionAPI
     }
 
     /**
-     * Prueba el PATCH de fallecimiento con peticiones incorrectas.
+     * Prueba el PATCH de fallecimiento con peticiones incorrectas
      */
     private static void sendPatchRequests()
     {
-        RestTemplate rest = new RestTemplate(
-                new HttpComponentsClientHttpRequestFactory());
-
+        RestTemplate rest = new RestTemplate(new HttpComponentsClientHttpRequestFactory());
         System.out.println("\n==== PATCH: ANIMAL INEXISTENTE ====");
 
         FallecimientoDTO fallecimiento = new FallecimientoDTO();
@@ -151,11 +135,7 @@ public class ClienteAdopcionAPI
 
         try
         {
-            rest.patchForObject(
-                    BASE_URL + "/fallecimiento",
-                    fallecimiento,
-                    FallecimientoDTO.class);
-
+            rest.patchForObject(BASE_URL + "/fallecimiento", fallecimiento, FallecimientoDTO.class);
             System.out.println("Peticion procesada.");
         }
         catch (HttpClientErrorException exception)
@@ -169,15 +149,11 @@ public class ClienteAdopcionAPI
         }
 
         System.out.println("\n==== PATCH: FECHA DE FALLECIMIENTO FUTURA ====");
-
         fallecimiento.setFechaFallecimiento(LocalDate.of(2027, 1, 1));
 
         try
         {
-            rest.patchForObject(
-                    BASE_URL + "/fallecimiento",
-                    fallecimiento,
-                    FallecimientoDTO.class);
+            rest.patchForObject(BASE_URL + "/fallecimiento", fallecimiento, FallecimientoDTO.class);
         }
         catch (HttpClientErrorException exception)
         {
