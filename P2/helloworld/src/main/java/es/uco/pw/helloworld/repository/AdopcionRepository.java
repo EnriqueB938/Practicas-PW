@@ -130,4 +130,151 @@ public class AdopcionRepository extends AbstractRepository {
             return false;
         }
     }
+
+
+    // Comprueba si existe un administrativo con ese identificador.
+    public boolean existsAdministrativo(Long administrativoId)
+    {
+        try
+        {
+            String query = sqlQueries.getProperty("select-countAdministrativoById");
+            Integer count = jdbcTemplate.queryForObject(query, Integer.class, administrativoId);
+            return count != null && count > 0;
+        }
+        catch (DataAccessException exception)
+        {
+            return false;
+        }
+    }
+
+    // Comprueba que el animal existe, no ha fallecido y no tiene una adopcion activa.
+    public boolean isAnimalDisponible(String codigoAnimal)
+    {
+        try
+        {
+            String query = sqlQueries.getProperty("select-animalDisponibleParaAdopcion");
+            Integer count = jdbcTemplate.queryForObject(query, Integer.class, codigoAnimal);
+            return count != null && count > 0;
+        }
+        catch (DataAccessException exception)
+        {
+            return false;
+        }
+    }
+
+    // Registra una adopcion indicando el administrativo responsable.
+    @Transactional
+    public boolean addAdopcion(AdopcionDTO adopcionDTO, Long administrativoId)
+    {
+        try
+        {
+            String queryAdoptante = sqlQueries.getProperty("insert-adoptante");
+            String queryAdopcion = sqlQueries.getProperty("insert-adopcion-api");
+
+            if (queryAdoptante == null || queryAdopcion == null)
+            {
+                return false;
+            }
+
+            jdbcTemplate.update(queryAdoptante,
+                    adopcionDTO.getDniAdoptante(),
+                    adopcionDTO.getNombre(),
+                    adopcionDTO.getApellidos(),
+                    adopcionDTO.getDireccion(),
+                    adopcionDTO.getFechaNacimiento(),
+                    adopcionDTO.getTelefono());
+
+            int result = jdbcTemplate.update(queryAdopcion,
+                    LocalDate.now(),
+                    adopcionDTO.getCodigoAnimal(),
+                    adopcionDTO.getDniAdoptante(),
+                    administrativoId);
+
+            return result > 0;
+        }
+        catch (DataAccessException exception)
+        {
+            System.err.println("Error al registrar la adopcion mediante la API");
+            exception.printStackTrace();
+            return false;
+        }
+    }
+
+    // Obtiene las adopciones posteriores a una fecha.
+    public List<AdopcionDTO> findAdopcionesPosterioresAFecha(LocalDate fecha)
+    {
+        try
+        {
+            String query = sqlQueries.getProperty("select-adopcionesPosterioresAFecha");
+            return jdbcTemplate.query(query, (rs, rowNumber) -> mapAdopcion(rs), fecha);
+        }
+        catch (DataAccessException exception)
+        {
+            exception.printStackTrace();
+            return new ArrayList<>();
+        }
+    }
+
+    // Obtiene las adopciones activas de una persona.
+    public List<AdopcionDTO> findAdopcionesActivasByDni(String dni)
+    {
+        try
+        {
+            String query = sqlQueries.getProperty("select-adopcionesActivasByDni");
+            return jdbcTemplate.query(query, (rs, rowNumber) -> mapAdopcion(rs), dni);
+        }
+        catch (DataAccessException exception)
+        {
+            exception.printStackTrace();
+            return new ArrayList<>();
+        }
+    }
+
+    // Obtiene las adopciones finalizadas por fallecimiento de una persona.
+    public List<AdopcionDTO> findAdopcionesFinalizadasPorFallecimientoByDni(String dni)
+    {
+        try
+        {
+            String query = sqlQueries.getProperty("select-adopcionesFinalizadasPorFallecimientoByDni");
+            return jdbcTemplate.query(query, (rs, rowNumber) -> mapAdopcion(rs), dni);
+        }
+        catch (DataAccessException exception)
+        {
+            exception.printStackTrace();
+            return new ArrayList<>();
+        }
+    }
+
+    // Obtiene todas las adopciones tramitadas por un administrativo.
+    public List<AdopcionDTO> findAdopcionesByAdministrativo(Long administrativoId)
+    {
+        try
+        {
+            String query = sqlQueries.getProperty("select-adopcionesByAdministrativo");
+            return jdbcTemplate.query(query, (rs, rowNumber) -> mapAdopcion(rs), administrativoId);
+        }
+        catch (DataAccessException exception)
+        {
+            exception.printStackTrace();
+            return new ArrayList<>();
+        }
+    }
+
+    // Convierte una fila de la consulta SQL en un AdopcionDTO.
+    private AdopcionDTO mapAdopcion(ResultSet rs) throws SQLException
+    {
+        AdopcionDTO dto = new AdopcionDTO();
+        dto.setFecha(rs.getDate("fecha") != null ? rs.getDate("fecha").toLocalDate() : null);
+        dto.setCodigoAnimal(rs.getString("codigoAnimal"));
+        dto.setNombreAnimal(rs.getString("nombreAnimal"));
+        dto.setEspecie(rs.getString("especie"));
+        dto.setDniAdoptante(rs.getString("dniAdoptante"));
+        dto.setNombre(rs.getString("nombre"));
+        dto.setApellidos(rs.getString("apellidos"));
+        dto.setDireccion(rs.getString("direccion"));
+        dto.setFechaNacimiento(rs.getDate("fechaNacimiento") != null ? rs.getDate("fechaNacimiento").toLocalDate() : null);
+        dto.setTelefono(rs.getString("telefono"));
+        dto.setEstado(rs.getString("estado"));
+        return dto;
+    }
 }
