@@ -20,6 +20,9 @@ import es.uco.pw.helloworld.model.domain.FallecimientoDTO;
 import es.uco.pw.helloworld.repository.AdopcionRepository;
 import es.uco.pw.helloworld.repository.AnimalRepository;
 
+/**
+ * Controlador REST que ofrece las operaciones de consulta, alta y fallecimiento de adopciones.
+ */
 @RestController
 @RequestMapping(path = "/api/adopciones", produces = "application/json")
 public class AdopcionRestController
@@ -27,6 +30,11 @@ public class AdopcionRestController
     private final AdopcionRepository adopcionRepository;
     private final AnimalRepository animalRepository;
 
+    /**
+     * Construye el controlador con los repositorios necesarios.
+     * @param adopcionRepository repositorio de adopciones.
+     * @param animalRepository repositorio de animales.
+     */
     public AdopcionRestController(AdopcionRepository adopcionRepository,
                                   AnimalRepository animalRepository)
     {
@@ -35,6 +43,11 @@ public class AdopcionRestController
     }
 
     // GET: adopciones posteriores a una fecha.
+    /**
+     * Obtiene las adopciones posteriores a una fecha.
+     * @param fecha fecha limite de la consulta.
+     * @return respuesta HTTP con la lista de adopciones.
+     */
     @GetMapping(params = "fecha")
     public ResponseEntity<List<AdopcionDTO>> getAdopcionesPosteriores(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha)
@@ -51,6 +64,11 @@ public class AdopcionRestController
     }
 
     // GET: adopciones activas de una persona.
+    /**
+     * Obtiene las adopciones activas de una persona.
+     * @param dni DNI del adoptante.
+     * @return respuesta HTTP con las adopciones activas.
+     */
     @GetMapping("/persona/{dni}/activas")
     public ResponseEntity<List<AdopcionDTO>> getAdopcionesActivas(
             @PathVariable String dni)
@@ -67,6 +85,11 @@ public class AdopcionRestController
     }
 
     // GET: adopciones finalizadas por fallecimiento para una persona.
+    /**
+     * Obtiene las adopciones finalizadas por fallecimiento.
+     * @param dni DNI del adoptante.
+     * @return respuesta HTTP con las adopciones finalizadas.
+     */
     @GetMapping("/persona/{dni}/fallecimientos")
     public ResponseEntity<List<AdopcionDTO>> getAdopcionesFinalizadasPorFallecimiento(
             @PathVariable String dni)
@@ -83,6 +106,11 @@ public class AdopcionRestController
     }
 
     // GET: adopciones tramitadas por un administrativo.
+    /**
+     * Obtiene las adopciones tramitadas por un administrativo.
+     * @param administrativoId identificador del administrativo.
+     * @return respuesta HTTP con las adopciones o NOT_FOUND.
+     */
     @GetMapping("/administrativo/{administrativoId}")
     public ResponseEntity<List<AdopcionDTO>> getAdopcionesPorAdministrativo(
             @PathVariable Long administrativoId)
@@ -100,6 +128,12 @@ public class AdopcionRestController
     }
 
     // POST: registrar una nueva adopcion.
+    /**
+     * Registra una nueva adopcion tras validar los datos y las condiciones del animal.
+     * @param administrativoId identificador del administrativo responsable.
+     * @param adopcion datos del adoptante y del animal.
+     * @return respuesta HTTP con la adopcion creada o el error correspondiente.
+     */
     @PostMapping(consumes = "application/json")
     public ResponseEntity<AdopcionDTO> postAdopcion(
             @RequestParam Long administrativoId,
@@ -144,6 +178,11 @@ public class AdopcionRestController
 
 
     // PATCH: notificar el fallecimiento de un animal.
+    /**
+     * Notifica el fallecimiento de un animal y finaliza su adopcion activa.
+     * @param fallecimiento datos del animal y fecha del fallecimiento.
+     * @return respuesta HTTP con el resultado de la operacion.
+     */
     @PatchMapping(path = "/fallecimiento", consumes = "application/json")
     public ResponseEntity<FallecimientoDTO> patchFallecimiento(
             @RequestBody FallecimientoDTO fallecimiento)

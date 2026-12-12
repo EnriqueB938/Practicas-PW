@@ -22,6 +22,7 @@ public class ClienteAdopcionAPI
 
     /**
      * Ejecuta las pruebas de GET, POST y PATCH.
+     * @param args argumentos de ejecucion.
      */
     public static void main(String[] args)
     {
@@ -34,6 +35,7 @@ public class ClienteAdopcionAPI
 
     /**
      * Prueba las cuatro consultas GET de adopciones.
+     * @param rest cliente HTTP utilizado para las peticiones.
      */
     private static void sendGetRequests(RestTemplate rest)
     {
@@ -52,6 +54,9 @@ public class ClienteAdopcionAPI
 
     /**
      * Realiza una consulta GET y muestra las adopciones recibidas.
+     * @param rest cliente HTTP.
+     * @param description descripcion de la peticion.
+     * @param url direccion del endpoint.
      */
     private static void sendGetRequest(RestTemplate rest, String description, String url)
     {
@@ -91,6 +96,7 @@ public class ClienteAdopcionAPI
 
     /**
      * Prueba las validaciones del POST con peticiones incorrectas.
+     * @param rest cliente HTTP.
      */
     private static void sendPostRequests(RestTemplate rest)
     {

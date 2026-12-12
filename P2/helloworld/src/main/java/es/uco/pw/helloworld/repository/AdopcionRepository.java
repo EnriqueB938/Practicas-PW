@@ -14,15 +14,27 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Repositorio encargado de las operaciones de persistencia de las adopciones.
+ */
 @Repository
 public class AdopcionRepository extends AbstractRepository {
 
+    /**
+     * Construye el repositorio de adopciones.
+     * @param jdbcTemplate plantilla JDBC para ejecutar consultas SQL.
+     */
     public AdopcionRepository(JdbcTemplate jdbcTemplate) {
         super(jdbcTemplate);
     }
 
     // Uso @Transactional porque hago dos INSERTs seguidos. Si falla el segundo, el primero se deshace.
     @Transactional
+    /**
+     * Registra un adoptante y su adopcion mediante el procedimiento de la aplicacion web.
+     * @param adopcionDTO datos del adoptante y del animal.
+     * @return true si se registra la adopcion; false si falla.
+     */
     public boolean addAdopcion(AdopcionDTO adopcionDTO) {
         try {
             String queryAdoptante = sqlQueries.getProperty("insert-adoptante");
@@ -54,6 +66,10 @@ public class AdopcionRepository extends AbstractRepository {
         }
     }
 
+    /**
+     * Recupera todas las adopciones almacenadas.
+     * @return lista de adopciones o null si se produce un error.
+     */
     public List<AdopcionDTO> findAllAdopciones() {
         try {
             String query = sqlQueries.getProperty("select-findAllAdopciones");
@@ -79,6 +95,11 @@ public class AdopcionRepository extends AbstractRepository {
         return null;
     }
     
+    /**
+     * Busca las adopciones asociadas al DNI indicado.
+     * @param dni DNI del adoptante.
+     * @return lista de adopciones de la persona.
+     */
     public List<AdopcionDTO> findAdopcionesByDni(String dni) {
         try {
             String query = sqlQueries.getProperty("select-findAdopcionesByDni");
@@ -105,6 +126,11 @@ public class AdopcionRepository extends AbstractRepository {
     }
 
     // Uso @Transactional para asegurar que tanto el animal como la adopción se actualizan a la vez
+    /**
+     * Registra el fallecimiento de un animal y finaliza su adopcion activa.
+     * @param fallecimientoDTO datos del animal y fecha del fallecimiento.
+     * @return true si se actualiza el animal; false en caso contrario.
+     */
     @Transactional
     public boolean registrarFallecimiento(FallecimientoDTO fallecimientoDTO) {
         try {
@@ -133,6 +159,11 @@ public class AdopcionRepository extends AbstractRepository {
 
 
     // Comprueba si existe un administrativo con ese identificador.
+    /**
+     * Comprueba si existe un administrativo.
+     * @param administrativoId identificador del administrativo.
+     * @return true si existe; false en caso contrario.
+     */
     public boolean existsAdministrativo(Long administrativoId)
     {
         try
@@ -148,6 +179,11 @@ public class AdopcionRepository extends AbstractRepository {
     }
 
     // Comprueba que el animal existe, no ha fallecido y no tiene una adopcion activa.
+    /**
+     * Comprueba si el animal cumple las condiciones para ser adoptado.
+     * @param codigoAnimal codigo de registro del animal.
+     * @return true si esta sano, no ha fallecido y no tiene adopcion activa.
+     */
     public boolean isAnimalDisponible(String codigoAnimal)
     {
         try
@@ -163,6 +199,12 @@ public class AdopcionRepository extends AbstractRepository {
     }
 
     // Registra una adopcion indicando el administrativo responsable.
+    /**
+     * Registra una adopcion asociandola al administrativo responsable.
+     * @param adopcionDTO datos del adoptante y del animal.
+     * @param administrativoId identificador del administrativo.
+     * @return true si se registra la adopcion; false en caso contrario.
+     */
     @Transactional
     public boolean addAdopcion(AdopcionDTO adopcionDTO, Long administrativoId)
     {
@@ -201,6 +243,11 @@ public class AdopcionRepository extends AbstractRepository {
     }
 
     // Obtiene las adopciones posteriores a una fecha.
+    /**
+     * Obtiene las adopciones posteriores a una fecha.
+     * @param fecha fecha a partir de la cual se consulta.
+     * @return lista de adopciones posteriores.
+     */
     public List<AdopcionDTO> findAdopcionesPosterioresAFecha(LocalDate fecha)
     {
         try
@@ -216,6 +263,11 @@ public class AdopcionRepository extends AbstractRepository {
     }
 
     // Obtiene las adopciones activas de una persona.
+    /**
+     * Obtiene las adopciones activas de una persona.
+     * @param dni DNI del adoptante.
+     * @return lista de adopciones activas.
+     */
     public List<AdopcionDTO> findAdopcionesActivasByDni(String dni)
     {
         try
@@ -231,6 +283,11 @@ public class AdopcionRepository extends AbstractRepository {
     }
 
     // Obtiene las adopciones finalizadas por fallecimiento de una persona.
+    /**
+     * Obtiene las adopciones finalizadas por fallecimiento para una persona.
+     * @param dni DNI del adoptante.
+     * @return lista de adopciones finalizadas.
+     */
     public List<AdopcionDTO> findAdopcionesFinalizadasPorFallecimientoByDni(String dni)
     {
         try
@@ -246,6 +303,11 @@ public class AdopcionRepository extends AbstractRepository {
     }
 
     // Obtiene todas las adopciones tramitadas por un administrativo.
+    /**
+     * Obtiene las adopciones tramitadas por un administrativo.
+     * @param administrativoId identificador del administrativo.
+     * @return lista de adopciones tramitadas.
+     */
     public List<AdopcionDTO> findAdopcionesByAdministrativo(Long administrativoId)
     {
         try
@@ -261,6 +323,12 @@ public class AdopcionRepository extends AbstractRepository {
     }
 
     // Convierte una fila de la consulta SQL en un AdopcionDTO.
+    /**
+     * Convierte una fila del resultado SQL en un objeto AdopcionDTO.
+     * @param rs fila actual del resultado SQL.
+     * @return objeto AdopcionDTO correspondiente.
+     * @throws SQLException si se produce un error al leer los datos.
+     */
     private AdopcionDTO mapAdopcion(ResultSet rs) throws SQLException
     {
         AdopcionDTO dto = new AdopcionDTO();
