@@ -40,7 +40,8 @@ CREATE TABLE veterinarios
     direccion VARCHAR(200) NOT NULL,
     numero_colegiado VARCHAR(50) UNIQUE NOT NULL,
     password VARCHAR(50) NOT NULL DEFAULT '1234',
-    fecha_alta DATE NOT NULL
+    fecha_alta DATE NOT NULL,
+    fecha_baja DATE DEFAULT NULL
 );
 
 CREATE TABLE monitores 
@@ -52,7 +53,8 @@ CREATE TABLE monitores
     fecha_nacimiento DATE NOT NULL,
     direccion VARCHAR(200) NOT NULL,
     password VARCHAR(50) NOT NULL DEFAULT '1234',
-    fecha_alta DATE NOT NULL
+    fecha_alta DATE NOT NULL,
+    fecha_baja DATE DEFAULT NULL
 );
 
 CREATE TABLE disponibilidad_monitores 

@@ -19,6 +19,10 @@ public class TrabajadorDTO {
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate fechaAlta;
 
+    /** Fecha de baja (borrado lógico). Es {@code null} mientras el trabajador está en activo. */
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate fechaBaja;
+
     public TrabajadorDTO() {}
 
     public TrabajadorDTO(Long id, String dni, String nombre, String apellidos, LocalDate fechaNacimiento,
@@ -106,5 +110,22 @@ public class TrabajadorDTO {
         this.fechaAlta = fechaAlta;
     }
 
+    /**
+     * Obtiene la fecha de baja del trabajador.
+     *
+     * @return Fecha de baja, o {@code null} si el trabajador está en activo.
+     */
+    public LocalDate getFechaBaja() {
+        return fechaBaja;
+    }
+
+    /**
+     * Establece la fecha de baja del trabajador.
+     *
+     * @param fechaBaja Fecha de baja ({@code null} si está en activo).
+     */
+    public void setFechaBaja(LocalDate fechaBaja) {
+        this.fechaBaja = fechaBaja;
+    }
 
 }
