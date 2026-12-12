@@ -1,8 +1,12 @@
 package es.uco.pw.helloworld.client;
 
 import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Random;
 
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.web.client.RestClientResponseException;
@@ -12,12 +16,18 @@ import es.uco.pw.helloworld.model.domain.TrabajadorDTO;
 
 /**
  * Cliente Java de pruebas que invoca mediante {@link RestTemplate} los endpoints
- * de la API REST de trabajadores (Semana 1: GET y POST), comprobando tanto
- * peticiones correctas como casos de error.
+ * de la API REST de trabajadores (Semana 1: GET y POST; Semana 2: PATCH y DELETE),
+ * comprobando tanto peticiones correctas como casos de error.
  */
 public class ClienteTrabajadorAPI {
 
     private static final String BASE_URL = "http://localhost:8080/api/trabajadores";
+
+    /** DNI del veterinario creado en las pruebas de alta (se reutiliza en la semana 2). */
+    private static String dniVeterinarioCreado;
+
+    /** DNI del monitor creado en las pruebas de alta (se reutiliza en la semana 2). */
+    private static String dniMonitorCreado;
 
     /**
      * Punto de entrada que ejecuta todas las pruebas de la API de trabajadores.
@@ -36,6 +46,12 @@ public class ClienteTrabajadorAPI {
         probarPostTrabajador(rest);
         probarGetDiasLibres(rest);
         probarGetMonitoresPorDia(rest);
+
+        // Semana 2: PATCH y DELETE
+        probarPatchDatos(rest);
+        probarPatchDiasMonitor(rest);
+        probarDeleteVeterinario(rest);
+        probarDeleteMonitor(rest);
     }
 
     /**
@@ -109,6 +125,8 @@ public class ClienteTrabajadorAPI {
         String dniVeterinario = String.format("%08dV", aleatorio.nextInt(100_000_000));
         String dniMonitor = String.format("%08dM", aleatorio.nextInt(100_000_000));
         String colegiado = "VET-" + aleatorio.nextInt(100_000);
+        dniVeterinarioCreado = dniVeterinario;
+        dniMonitorCreado = dniMonitor;
 
         System.out.println("\n==== 6. POST /api/trabajadores veterinario (VÁLIDO) ====");
         TrabajadorDTO veterinario = nuevoTrabajador(dniVeterinario, "Marta", "Ruiz Gómez",
@@ -191,6 +209,175 @@ public class ClienteTrabajadorAPI {
         System.out.println("\n==== 13. GET /api/trabajadores/monitores?dia=DOMINGO (ERROR: día no laborable) ====");
         try {
             rest.getForEntity(BASE_URL + "/monitores?dia={dia}", String.class, "DOMINGO");
+        } catch (RestClientResponseException e) {
+            mostrarError(e);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Semana 2: PATCH y DELETE
+    // ------------------------------------------------------------------
+
+    /**
+     * Prueba la modificación de datos de un trabajador (PATCH /api/trabajadores/{dni}):
+     * un cambio válido, intentos de cambiar campos fijos y un DNI inexistente.
+     *
+     * @param rest Cliente HTTP {@link RestTemplate}.
+     */
+    private static void probarPatchDatos(RestTemplate rest) {
+        System.out.println("\n==== 14. PATCH /api/trabajadores/" + dniVeterinarioCreado
+                + " cambiar dirección (VÁLIDO) ====");
+        TrabajadorDTO cambioDireccion = new TrabajadorDTO();
+        cambioDireccion.setDireccion("Avenida Medina Azahara 5, Córdoba");
+        try {
+            ResponseEntity<TrabajadorDTO> respuesta = rest.exchange(BASE_URL + "/{dni}", HttpMethod.PATCH,
+                    new HttpEntity<>(cambioDireccion), TrabajadorDTO.class, dniVeterinarioCreado);
+            System.out.println("Código: " + respuesta.getStatusCode());
+            System.out.println("  " + formatear(respuesta.getBody()) + " - nueva dirección: "
+                    + respuesta.getBody().getDireccion());
+        } catch (RestClientResponseException e) {
+            mostrarError(e);
+        }
+
+        System.out.println("\n==== 15. PATCH /api/trabajadores/44444444D cambiar DNI y colegiado (ERROR: campos fijos) ====");
+        TrabajadorDTO cambioProhibido = new TrabajadorDTO();
+        cambioProhibido.setDni("12345678Z");
+        cambioProhibido.setNumeroColegiado("VET-00000");
+        try {
+            rest.exchange(BASE_URL + "/{dni}", HttpMethod.PATCH, new HttpEntity<>(cambioProhibido),
+                    String.class, "44444444D");
+        } catch (RestClientResponseException e) {
+            mostrarError(e);
+        }
+
+        System.out.println("\n==== 16. PATCH /api/trabajadores/00000000X (ERROR: no existe) ====");
+        try {
+            rest.exchange(BASE_URL + "/{dni}", HttpMethod.PATCH, new HttpEntity<>(cambioDireccion),
+                    String.class, "00000000X");
+        } catch (RestClientResponseException e) {
+            mostrarError(e);
+        }
+    }
+
+    /**
+     * Prueba la asignación de nuevos días a un monitor
+     * (PATCH /api/trabajadores/monitores/{dni}/dias): un caso válido y varios
+     * casos que incumplen las restricciones.
+     *
+     * @param rest Cliente HTTP {@link RestTemplate}.
+     */
+    private static void probarPatchDiasMonitor(RestTemplate rest) {
+        // Se busca un día que Carlos (22222222B) aún no tenga, para que la prueba sea repetible
+        String diaNuevo = buscarDiaSinMonitor(rest, "22222222B");
+        if (diaNuevo != null) {
+            System.out.println("\n==== 17. PATCH /api/trabajadores/monitores/22222222B/dias [" + diaNuevo
+                    + "] (VÁLIDO si todos los días ya están cubiertos) ====");
+            try {
+                ResponseEntity<String> respuesta = rest.exchange(BASE_URL + "/monitores/{dni}/dias",
+                        HttpMethod.PATCH, new HttpEntity<>(List.of(diaNuevo)), String.class, "22222222B");
+                System.out.println("Código: " + respuesta.getStatusCode());
+                System.out.println("  Días del monitor: " + respuesta.getBody());
+            } catch (RestClientResponseException e) {
+                mostrarError(e);
+            }
+        } else {
+            System.out.println("\n==== 17. (omitida: el monitor 22222222B ya tiene los cinco días) ====");
+        }
+
+        System.out.println("\n==== 18. PATCH .../monitores/22222222B/dias [LUNES, DOMINGO] (ERROR: dos restricciones) ====");
+        try {
+            rest.exchange(BASE_URL + "/monitores/{dni}/dias", HttpMethod.PATCH,
+                    new HttpEntity<>(List.of("LUNES", "DOMINGO")), String.class, "22222222B");
+        } catch (RestClientResponseException e) {
+            mostrarError(e);
+        }
+
+        System.out.println("\n==== 19. PATCH .../monitores/" + dniMonitorCreado
+                + "/dias [MARTES] (ERROR: monitor sin días previos) ====");
+        try {
+            rest.exchange(BASE_URL + "/monitores/{dni}/dias", HttpMethod.PATCH,
+                    new HttpEntity<>(List.of("MARTES")), String.class, dniMonitorCreado);
+        } catch (RestClientResponseException e) {
+            mostrarError(e);
+        }
+
+        System.out.println("\n==== 20. PATCH .../monitores/44444444D/dias [MARTES] (ERROR: no es monitor) ====");
+        try {
+            rest.exchange(BASE_URL + "/monitores/{dni}/dias", HttpMethod.PATCH,
+                    new HttpEntity<>(List.of("MARTES")), String.class, "44444444D");
+        } catch (RestClientResponseException e) {
+            mostrarError(e);
+        }
+    }
+
+    /**
+     * Prueba la baja de veterinarios (DELETE /api/trabajadores/veterinarios/{dni}):
+     * uno con animales hospitalizados, uno sin ellos, una baja repetida y un DNI que
+     * no es de un veterinario.
+     *
+     * @param rest Cliente HTTP {@link RestTemplate}.
+     */
+    private static void probarDeleteVeterinario(RestTemplate rest) {
+        System.out.println("\n==== 21. DELETE .../veterinarios/44444444D (ERROR: tiene animales hospitalizados) ====");
+        enviarDelete(rest, "/veterinarios/{dni}", "44444444D");
+
+        System.out.println("\n==== 22. DELETE .../veterinarios/" + dniVeterinarioCreado + " (VÁLIDO) ====");
+        enviarDelete(rest, "/veterinarios/{dni}", dniVeterinarioCreado);
+
+        System.out.println("\n==== 23. DELETE .../veterinarios/" + dniVeterinarioCreado
+                + " otra vez (ERROR: ya dado de baja) ====");
+        enviarDelete(rest, "/veterinarios/{dni}", dniVeterinarioCreado);
+
+        System.out.println("\n==== 24. DELETE .../veterinarios/22222222B (ERROR: no es veterinario) ====");
+        enviarDelete(rest, "/veterinarios/{dni}", "22222222B");
+    }
+
+    /**
+     * Prueba la baja de monitores (DELETE /api/trabajadores/monitores/{dni}): uno
+     * cuyos días no cubre nadie más y otro sin días que se puede dar de baja.
+     *
+     * @param rest Cliente HTTP {@link RestTemplate}.
+     */
+    private static void probarDeleteMonitor(RestTemplate rest) {
+        System.out.println("\n==== 25. DELETE .../monitores/33333333C (ERROR si sus días no los cubre otro monitor) ====");
+        enviarDelete(rest, "/monitores/{dni}", "33333333C");
+
+        System.out.println("\n==== 26. DELETE .../monitores/" + dniMonitorCreado + " (VÁLIDO: no tiene días que cubrir) ====");
+        enviarDelete(rest, "/monitores/{dni}", dniMonitorCreado);
+    }
+
+    /**
+     * Busca un día laborable que el monitor indicado todavía no tenga asignado,
+     * consultando los monitores disponibles de cada día.
+     *
+     * @param rest Cliente HTTP {@link RestTemplate}.
+     * @param dni  DNI del monitor.
+     * @return Primer día que no tiene asignado, o {@code null} si ya los tiene todos.
+     */
+    private static String buscarDiaSinMonitor(RestTemplate rest, String dni) {
+        for (String dia : List.of("LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES")) {
+            TrabajadorDTO[] monitores = rest.getForEntity(BASE_URL + "/monitores?dia={dia}",
+                    TrabajadorDTO[].class, dia).getBody();
+            boolean loTiene = Arrays.stream(monitores).anyMatch(m -> dni.equals(m.getDni()));
+            if (!loTiene) {
+                return dia;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Envía una petición DELETE y muestra el código de estado recibido.
+     *
+     * @param rest Cliente HTTP {@link RestTemplate}.
+     * @param ruta Ruta relativa a la URL base, con la variable {@code {dni}}.
+     * @param dni  DNI del trabajador.
+     */
+    private static void enviarDelete(RestTemplate rest, String ruta, String dni) {
+        try {
+            ResponseEntity<String> respuesta = rest.exchange(BASE_URL + ruta, HttpMethod.DELETE,
+                    null, String.class, dni);
+            System.out.println("Código: " + respuesta.getStatusCode());
         } catch (RestClientResponseException e) {
             mostrarError(e);
         }
