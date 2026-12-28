@@ -177,6 +177,8 @@ Necesitas Java 17 o posterior y una base de datos MySQL o MariaDB propia, vacía
    ./mvnw spring-boot:run
    ```
 
+La contraseña de la base de datos no está en el repositorio: sin `SPRING_DATASOURCE_PASSWORD`, la aplicación no puede leer los datos. En la práctica 1 funciona igual.
+
 Con los datos de ejemplo puedes entrar como administrativo con el DNI `11111111A` y la contraseña `1234`.
 
 > [!NOTE]
